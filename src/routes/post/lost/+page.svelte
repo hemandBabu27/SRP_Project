@@ -1,0 +1,150 @@
+<script lang="ts">
+  import { goto } from '$app/navigation';
+  import { onMount } from 'svelte';
+  import { supabase } from '$lib/supabaseClient';
+  import Button from '$lib/components/Button.svelte';
+  import Input from '$lib/components/Input.svelte';
+
+  let loading = $state(false);
+  let userId = $state('');
+  let errorMessage = $state('');
+
+  onMount(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      userId = user.id;
+    }
+  });
+
+  const handleSubmit = async (e: Event) => {
+    e.preventDefault();
+    loading = true;
+    errorMessage = '';
+
+    if (!userId) {
+      errorMessage = 'You must be logged in to post.';
+      loading = false;
+      return;
+    }
+
+    const form = e.target as HTMLFormElement;
+    const formData = new FormData(form);
+    
+    const fullName = formData.get('full_name')?.toString();
+    const age = parseInt(formData.get('age')?.toString() || '0');
+    const height = formData.get('height')?.toString();
+    const weight = formData.get('weight')?.toString();
+    const lastSeenDate = formData.get('last_seen_date')?.toString();
+    const lastSeenLocation = formData.get('last_seen_location')?.toString();
+    const description = formData.get('description')?.toString();
+    const image = formData.get('image') as File | null;
+
+    let image_url = '';
+    
+    // Upload image if provided
+    if (image && image.size > 0) {
+      const fileExt = image.name.split('.').pop();
+      const fileName = `${Math.random()}.${fileExt}`;
+      const filePath = `missing/${fileName}`;
+      
+      const { error: uploadError } = await supabase.storage
+        .from('images')
+        .upload(filePath, image);
+        
+      if (uploadError) {
+        errorMessage = 'Failed to upload image: ' + uploadError.message;
+        loading = false;
+        return;
+      }
+      
+      const { data: urlData } = supabase.storage
+        .from('images')
+        .getPublicUrl(filePath);
+        
+      image_url = urlData.publicUrl;
+    }
+
+    // Insert post
+    const { error: insertError } = await supabase
+      .from('posts')
+      .insert({
+        user_id: userId,
+        post_type: 'MISSING',
+        full_name: fullName,
+        age,
+        height,
+        weight,
+        last_seen_date: new Date(lastSeenDate!).toISOString(),
+        last_seen_location: lastSeenLocation,
+        description,
+        image_url,
+        status: 'ACTIVE'
+      });
+
+    if (insertError) {
+      errorMessage = insertError.message;
+      loading = false;
+    } else {
+      goto('/dashboard');
+    }
+  };
+</script>
+
+<div class="max-w-2xl mx-auto bg-white p-8 rounded-lg border border-outline shadow-sm">
+  <div class="mb-8 border-l-4 border-functional-amber pl-4">
+    <h1 class="text-3xl font-bold text-charcoal">Report Missing Person</h1>
+    <p class="text-gray-600 mt-2">Please provide as much accurate information as possible to help the search.</p>
+  </div>
+
+  <form onsubmit={handleSubmit} class="space-y-6">
+    {#if !userId}
+      <div class="text-functional-amber text-sm font-medium p-3 bg-red-50 rounded-md">
+        You must be logged in to submit a report.
+      </div>
+    {/if}
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <Input name="full_name" type="text" label="Full Name" required />
+      <Input name="age" type="number" label="Age" required />
+      <Input name="height" type="text" label="Height (e.g., 5'10&quot;)" />
+      <Input name="weight" type="text" label="Weight (e.g., 160 lbs)" />
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <Input name="last_seen_date" type="date" label="Last Seen Date" required />
+      <Input name="last_seen_location" type="text" label="Last Seen Location" placeholder="City, State, or specific address" required />
+    </div>
+
+    <div class="flex flex-col gap-1.5 w-full">
+      <label for="description" class="text-sm font-medium text-charcoal">Description & Identifying Features</label>
+      <textarea 
+        id="description" 
+        name="description" 
+        rows="4" 
+        class="px-3 py-2 bg-white border border-outline rounded-md text-charcoal focus:outline-none focus:ring-2 focus:ring-charcoal focus:ring-offset-1 transition-shadow"
+        required
+      ></textarea>
+    </div>
+
+    <div class="flex flex-col gap-1.5 w-full">
+      <label for="image" class="text-sm font-medium text-charcoal">Recent Photograph</label>
+      <input 
+        type="file" 
+        id="image" 
+        name="image" 
+        accept="image/*"
+        class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-paper file:text-charcoal hover:file:bg-outline/20"
+      />
+    </div>
+    
+    {#if errorMessage}
+      <div class="text-functional-amber text-sm font-medium p-3 bg-red-50 rounded-md">
+        {errorMessage}
+      </div>
+    {/if}
+
+    <Button type="submit" class="w-full" variant="danger" disabled={loading || !userId}>
+      {loading ? 'Submitting Report...' : 'Submit Missing Person Report'}
+    </Button>
+  </form>
+</div>

@@ -1,0 +1,20 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #f5f2e9;
+  --color-charcoal: #121a21;
+  --color-functional-amber: #d97706;
+  --color-functional-green: #22c55e;
+  --color-outline: #cbd5e1;
+  
+  --font-sans: 'Inter', sans-serif;
+  
+  --radius-md: 0.25rem;
+  --radius-lg: 0.5rem;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-charcoal font-sans antialiased;
+  }
+}
