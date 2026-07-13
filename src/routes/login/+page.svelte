@@ -6,14 +6,16 @@
 
   let loading = $state(false);
   let errorMessage = $state('');
-  
-  let email = $state('');
-  let password = $state('');
 
   const handleLogin = async (e: Event) => {
     e.preventDefault();
     loading = true;
     errorMessage = '';
+
+    const form = e.target as HTMLFormElement;
+    const formData = new FormData(form);
+    const email = formData.get('email')?.toString() || '';
+    const password = formData.get('password')?.toString() || '';
 
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -41,7 +43,6 @@
       type="email" 
       label="Email Address" 
       placeholder="you@example.com"
-      bind:value={email}
       required
     />
     
@@ -50,7 +51,6 @@
       type="password" 
       label="Password" 
       placeholder="••••••••"
-      bind:value={password}
       required
     />
     
