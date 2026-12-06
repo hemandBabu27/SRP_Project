@@ -1,20 +1,23 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-paper: #f5f2e9;
-  --color-charcoal: #121a21;
-  --color-functional-amber: #d97706;
-  --color-functional-green: #22c55e;
-  --color-outline: #cbd5e1;
-  
-  --font-sans: 'Inter', sans-serif;
-  
-  --radius-md: 0.25rem;
-  --radius-lg: 0.5rem;
+  --color-paper: #f7f8f5;
+  --color-charcoal: #17231d;
+  --color-functional-amber: #b7791f;
+  --color-functional-green: #16834a;
+  --color-outline: #d8dfd8;
+  --color-india-saffron: #e87825;
+  --color-india-green: #16834a;
+  --font-sans: 'Inter', 'Noto Sans Malayalam', 'Noto Sans Devanagari', sans-serif;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.9rem;
 }
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap');
+
 @layer base {
-  body {
-    @apply bg-paper text-charcoal font-sans antialiased;
-  }
+  html { scroll-behavior: smooth; }
+  body { @apply bg-paper text-charcoal font-sans antialiased; }
+  :focus-visible { outline: 3px solid #e87825; outline-offset: 3px; }
+  ::selection { background: #f5c99f; color: #17231d; }
 }
