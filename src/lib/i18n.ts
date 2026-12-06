@@ -43,13 +43,16 @@ export function translate(language: Language, key: keyof typeof messages.en): st
   return messages[language][key] ?? messages.en[key];
 }
 
-/** Exact matching is intentionally literal after Unicode normalization and whitespace cleanup.
- * It does not use fuzzy matching, stemming, translation, or transliteration.
+/** Exact token equality after Unicode NFC normalization and case folding.
+ * No fuzzy matching, stemming, translation, or transliteration is performed.
  */
 export function exactWordMatch(query: string, text: string): boolean {
   const normalize = (value: string) =>
-    value.normalize('NFC').toLocaleLowerCase().trim().replace(/\\s+/gu, ' ');
+    value.normalize('NFC').toLocaleLowerCase().trim().replace(/\s+/gu, ' ');
   const q = normalize(query);
   if (!q) return false;
-  return normalize(text).split(/[\\s.,!?;:()[\\]{}"'“”‘’/\\-]+/u).filter(Boolean).includes(q);
+  return normalize(text)
+    .split(/[\s.,!?;:()[\]{}"'“”‘’/\-]+/u)
+    .filter(Boolean)
+    .includes(q);
 }
