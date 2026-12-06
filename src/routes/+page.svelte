@@ -1,11 +1,18 @@
 <script lang="ts">
   import PostCard from '$lib/components/PostCard.svelte';
   import { language } from '$lib/language.svelte';
-  import { translate } from '$lib/i18n';
+  import { translate, exactWordMatch } from '$lib/i18n';
   let { data } = $props();
   let filter = $state('ALL');
+  let searchText = $state('');
   const t = (key: Parameters<typeof translate>[1]) => translate(language, key);
-  let filteredPosts = $derived(filter === 'ALL' ? data.posts : data.posts.filter((p) => p.post_type === filter));
+  let filteredPosts = $derived(data.posts.filter((p) => {
+    const typeMatches = filter === 'ALL' || p.post_type === filter;
+    const queryWords = searchText.normalize('NFC').trim().split(/\\s+/u).filter(Boolean);
+    const searchable = [p.full_name, p.description, p.last_seen_location, p.district, p.state, ...(p.alternate_names ?? [])].filter(Boolean).join(' ');
+    const textMatches = queryWords.length === 0 || queryWords.every((word) => exactWordMatch(word, searchable));
+    return typeMatches && textMatches;
+  }));
 </script>
 <svelte:head><title>SAHAYA | Find. Help. Reunite.</title><meta name="description" content="India-focused multilingual missing and found person assistance network." /></svelte:head>
 <section class="relative mb-8 overflow-hidden rounded-3xl bg-[#14251d] px-6 py-10 text-white shadow-lg sm:px-10 sm:py-14">
@@ -15,7 +22,7 @@
     <div class="mt-7 flex flex-wrap gap-3"><a href="/post/lost" class="rounded-xl bg-india-saffron px-5 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-orange-700">{t('reportMissing')}</a><a href="/post/found" class="rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20">{t('reportFound')}</a></div>
   </div>
 </section>
-<div class="mb-6 flex flex-col justify-between gap-4 border-b border-outline pb-4 sm:flex-row sm:items-end"><div><p class="text-xs font-bold uppercase tracking-[0.16em] text-india-green">Community case board</p><h2 class="mt-1 text-2xl font-bold text-charcoal">{t('search')}</h2><p class="mt-1 text-sm text-gray-600">{t('privacy')}</p></div>
+<div class="mb-6 flex flex-col justify-between gap-4 border-b border-outline pb-4 sm:flex-row sm:items-end"><div class="min-w-0 flex-1"><p class="text-xs font-bold uppercase tracking-[0.16em] text-india-green">Community case board</p><h2 class="mt-1 text-2xl font-bold text-charcoal">{t('search')}</h2><p class="mt-1 text-sm text-gray-600">{t('privacy')}</p><input bind:value={searchText} type="search" placeholder={t('search')} aria-label={t('search')} class="mt-4 w-full max-w-xl rounded-xl border border-outline bg-white px-4 py-3 text-sm outline-none transition focus:border-india-green" /></div>
   <div class="flex flex-wrap gap-1 rounded-xl border border-outline bg-white p-1">{#each [{value:'ALL',label:t('all')},{value:'MISSING',label:t('missing')},{value:'FOUND',label:t('found')}] as option}<button class="rounded-lg px-3 py-2 text-sm font-semibold transition {filter === option.value ? 'bg-[#eaf2ec] text-india-green shadow-sm' : 'text-gray-500 hover:text-charcoal'}" aria-pressed={filter === option.value} onclick={() => filter = option.value}>{option.label}</button>{/each}</div>
 </div>
 <div class="grid grid-cols-1 gap-5">{#if filteredPosts.length > 0}{#each filteredPosts as post (post.id)}<PostCard {post} />{/each}{:else}<div class="rounded-2xl border border-dashed border-outline bg-white px-6 py-14 text-center"><p class="text-lg font-semibold text-charcoal">{t('noCases')}</p><p class="mt-1 text-sm text-gray-500">Try another filter or check back later.</p></div>{/if}</div>
