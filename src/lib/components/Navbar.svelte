@@ -1,100 +1,53 @@
 <script lang="ts">
-	import { page } from '$app/stores';
-	import { Menu, X } from '@lucide/svelte';
-
-	let isMobileMenuOpen = $state(false);
-
-	const toggleMobileMenu = () => {
-		isMobileMenuOpen = !isMobileMenuOpen;
-	};
-
-	const navLinks = [
-		{ href: '/', label: 'Feed' },
-		{ href: '/post/lost', label: 'Report Missing' },
-		{ href: '/post/found', label: 'Report Found' },
-		{ href: '/dashboard', label: 'Dashboard' }
-	];
+  import { page } from '$app/stores';
+  import { onMount } from 'svelte';
+  import { Menu, X } from '@lucide/svelte';
+  import { language, setLanguage } from '$lib/language.svelte';
+  import { translate } from '$lib/i18n';
+  let isMobileMenuOpen = $state(false);
+  const t = (key: Parameters<typeof translate>[1]) => translate(language, key);
+  onMount(() => {
+    const saved = localStorage.getItem('sahaya-language');
+    if (saved === 'en' || saved === 'ml' || saved === 'hi') setLanguage(saved);
+  });
+  const navLinks = [
+    { href: '/', key: 'home' as const },
+    { href: '/post/lost', key: 'reportMissing' as const },
+    { href: '/post/found', key: 'reportFound' as const },
+    { href: '/dashboard', label: 'Dashboard' }
+  ];
+  function changeLanguage(value: string) {
+    if (value === 'en' || value === 'ml' || value === 'hi') {
+      setLanguage(value); localStorage.setItem('sahaya-language', value);
+    }
+  }
 </script>
-
-<nav class="bg-white border-b border-outline sticky top-0 z-50">
-	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-		<div class="flex justify-between h-16">
-			<div class="flex">
-				<div class="flex-shrink-0 flex items-center">
-					<a href="/" class="text-xl font-bold text-charcoal"> ThirichVaru </a>
-				</div>
-				<div class="hidden sm:ml-6 sm:flex sm:space-x-8">
-					{#each navLinks as link}
-						<a
-							href={link.href}
-							class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors {$page
-								.url.pathname === link.href
-								? 'border-charcoal text-charcoal'
-								: 'border-transparent text-gray-500 hover:border-outline hover:text-charcoal'}"
-						>
-							{link.label}
-						</a>
-					{/each}
-				</div>
-			</div>
-			<div class="hidden sm:ml-6 sm:flex sm:items-center space-x-4">
-				<a href="/login" class="text-sm font-medium text-charcoal hover:text-opacity-80">Login</a>
-				<a
-					href="/register"
-					class="text-sm font-medium bg-charcoal text-white px-4 py-2 rounded-md hover:bg-opacity-90 transition-colors"
-					>Sign Up</a
-				>
-			</div>
-
-			<div class="-mr-2 flex items-center sm:hidden">
-				<button
-					type="button"
-					class="inline-flex items-center justify-center p-2 rounded-md text-charcoal hover:bg-paper focus:outline-none focus:ring-2 focus:ring-inset focus:ring-charcoal"
-					aria-controls="mobile-menu"
-					aria-expanded={isMobileMenuOpen}
-					onclick={toggleMobileMenu}
-				>
-					<span class="sr-only">Open main menu</span>
-					{#if isMobileMenuOpen}
-						<X class="block h-6 w-6" aria-hidden="true" />
-					{:else}
-						<Menu class="block h-6 w-6" aria-hidden="true" />
-					{/if}
-				</button>
-			</div>
-		</div>
-	</div>
-
-	{#if isMobileMenuOpen}
-		<div class="sm:hidden" id="mobile-menu">
-			<div class="pt-2 pb-3 space-y-1">
-				{#each navLinks as link}
-					<a
-						href={link.href}
-						class="block pl-3 pr-4 py-2 border-l-4 text-base font-medium {$page.url.pathname ===
-						link.href
-							? 'border-charcoal text-charcoal bg-paper'
-							: 'border-transparent text-gray-500 hover:bg-paper hover:border-outline hover:text-charcoal'}"
-						onclick={() => (isMobileMenuOpen = false)}
-					>
-						{link.label}
-					</a>
-				{/each}
-				<div class="border-t border-outline pt-4 pb-3">
-					<div class="flex items-center px-4 space-x-4">
-						<a
-							href="/login"
-							class="block text-base font-medium text-gray-500 hover:text-charcoal"
-							onclick={() => (isMobileMenuOpen = false)}>Login</a
-						>
-						<a
-							href="/register"
-							class="block text-base font-medium text-charcoal underline"
-							onclick={() => (isMobileMenuOpen = false)}>Sign Up</a
-						>
-					</div>
-				</div>
-			</div>
-		</div>
-	{/if}
+<svelte:head><title>SAHAYA — Missing Persons Support Network</title><meta name="theme-color" content="#16834a" /></svelte:head>
+<nav class="sticky top-0 z-50 border-b border-outline bg-white/95 backdrop-blur">
+  <div class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <a href="/" class="flex items-center gap-3" aria-label="SAHAYA home">
+      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-india-saffron via-white to-india-green text-lg font-black text-charcoal shadow-sm">S</span>
+      <span><span class="block text-xl font-extrabold tracking-tight text-charcoal">{t('brand')}</span><span class="hidden text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-500 sm:block">India · Public assistance network</span></span>
+    </a>
+    <div class="hidden items-center gap-5 lg:flex">
+      {#each navLinks as link}
+        <a href={link.href} class="border-b-2 py-5 text-sm font-semibold transition-colors {$page.url.pathname === link.href ? 'border-india-green text-india-green' : 'border-transparent text-gray-600 hover:text-charcoal'}">{'key' in link ? t(link.key) : link.label}</a>
+      {/each}
+    </div>
+    <div class="flex items-center gap-2">
+      <label class="sr-only" for="sahaya-language">Language</label>
+      <select id="sahaya-language" class="max-w-28 rounded-lg border border-outline bg-white px-2 py-2 text-sm font-semibold" value={language} onchange={(event) => changeLanguage(event.currentTarget.value)} aria-label="Choose language">
+        <option value="en">English</option><option value="ml">മലയാളം</option><option value="hi">हिन्दी</option>
+      </select>
+      <a href="/login" class="hidden rounded-lg px-3 py-2 text-sm font-semibold text-charcoal hover:bg-paper sm:inline-flex">Login</a>
+      <a href="/register" class="hidden rounded-lg bg-india-green px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-800 sm:inline-flex">Join</a>
+      <button type="button" class="rounded-lg p-2 hover:bg-paper lg:hidden" aria-label="Toggle navigation" aria-expanded={isMobileMenuOpen} onclick={() => isMobileMenuOpen = !isMobileMenuOpen}>{#if isMobileMenuOpen}<X size={22}/>{:else}<Menu size={22}/>{/if}</button>
+    </div>
+  </div>
+  {#if isMobileMenuOpen}
+    <div class="border-t border-outline bg-white px-4 py-3 lg:hidden"><div class="grid gap-1">
+      {#each navLinks as link}<a href={link.href} class="rounded-lg px-3 py-3 text-sm font-semibold hover:bg-paper" onclick={() => isMobileMenuOpen = false}>{'key' in link ? t(link.key) : link.label}</a>{/each}
+      <div class="flex gap-3 border-t border-outline pt-3"><a href="/login" class="rounded-lg px-3 py-2 text-sm font-semibold">Login</a><a href="/register" class="rounded-lg bg-india-green px-4 py-2 text-sm font-semibold text-white">Join SAHAYA</a></div>
+    </div></div>
+  {/if}
 </nav>
