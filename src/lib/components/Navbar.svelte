@@ -2,9 +2,10 @@
   import { page } from '$app/stores';
   import { onMount } from 'svelte';
   import { Menu, X } from '@lucide/svelte';
-  import { language, setLanguage } from '$lib/language.svelte';
+  import { languageState, setLanguage } from '$lib/language.svelte';
   import { translate } from '$lib/i18n';
   let isMobileMenuOpen = $state(false);
+  const language = $derived(languageState.value);
   const t = (key: Parameters<typeof translate>[1]) => translate(language, key);
   onMount(() => {
     const saved = localStorage.getItem('sahaya-language');
