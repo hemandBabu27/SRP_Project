@@ -40,12 +40,14 @@
     const image = formData.get('image') as File | null;
 
     let image_url = '';
+    let imagePath = '';
     
     // Upload image if provided
     if (image && image.size > 0) {
       const fileExt = image.name.split('.').pop();
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `found/${fileName}`;
+      imagePath = filePath;
       
       const { error: uploadError } = await supabase.storage
         .from('images')
@@ -65,7 +67,7 @@
     }
 
     // Insert post
-    const { error: insertError } = await supabase
+    const { data: createdPost, error: insertError } = await supabase
       .from('posts')
       .insert({
         user_id: userId,
@@ -78,13 +80,22 @@
         last_seen_location: lastSeenLocation,
         description,
         image_url,
-        status: 'ACTIVE'
-      });
+        status: 'ACTIVE',
+        face_processing_consent: formData.get('face_processing_consent') === 'on'
+      })
+      .select('id')
+      .single();
 
     if (insertError) {
       errorMessage = insertError.message;
       loading = false;
     } else {
+      if (imagePath && createdPost?.id) {
+        const { error: metadataError } = await supabase.functions.invoke('extract-image-metadata', {
+          body: { postId: createdPost.id, storagePath: imagePath }
+        });
+        if (metadataError) console.warn('Image metadata extraction will need retry:', metadataError.message);
+      }
       goto('/dashboard');
     }
   };
@@ -127,7 +138,7 @@
     </div>
 
     <div class="flex flex-col gap-1.5 w-full">
-      <label for="image" class="text-sm font-medium text-charcoal">Photograph</label>
+      <label for="image" class="text-sm font-medium text-charcoal">Photograph of the found person</label>
       <input 
         type="file" 
         id="image" 
@@ -137,6 +148,11 @@
       />
     </div>
     
+    <label class="flex items-start gap-3 rounded-lg border border-outline bg-paper p-3 text-sm text-gray-700">
+      <input type="checkbox" name="face_processing_consent" class="mt-1" />
+      <span>I am authorized to submit this image and consent to optional face-comparison processing to identify possible missing-person reports. I understand that any result is only a lead for human review.</span>
+    </label>
+
     {#if errorMessage}
       <div class="text-functional-amber text-sm font-medium p-3 bg-red-50 rounded-md">
         {errorMessage}
