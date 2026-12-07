@@ -39,7 +39,7 @@
     const description = formData.get('description')?.toString();
     const image = formData.get('image') as File | null;
 
-    let image_url = '';
+    let image_url = '';\n    let privateEvidencePath = '';
     
     // Upload image if provided
     if (image && image.size > 0) {
@@ -65,7 +65,7 @@
     }
 
     // Insert post
-    const { error: insertError } = await supabase
+    const { data: createdPost, error: insertError } = await supabase
       .from('posts')
       .insert({
         user_id: userId,
@@ -137,6 +137,11 @@
       />
     </div>
     
+    <label class="flex items-start gap-3 rounded-lg border border-outline bg-paper p-3 text-sm text-gray-700">
+      <input type="checkbox" name="face_processing_consent" class="mt-1" />
+      <span>I am authorized to submit this image and consent to optional face-comparison processing to identify possible found-person reports. I understand that any result is only a lead for human review.</span>
+    </label>
+
     {#if errorMessage}
       <div class="text-functional-amber text-sm font-medium p-3 bg-red-50 rounded-md">
         {errorMessage}
