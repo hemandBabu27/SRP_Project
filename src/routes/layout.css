@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800;900&display=swap');
 @import 'tailwindcss';
 
 @theme {
@@ -9,7 +9,7 @@
   --color-outline: #d8dfd8;
   --color-india-saffron: #e87825;
   --color-india-green: #16834a;
-  --font-sans: 'Inter', 'Noto Sans Malayalam', 'Noto Sans Devanagari', sans-serif;
+  --font-sans: 'Source Sans 3', sans-serif;
   --radius-md: 0.5rem;
   --radius-lg: 0.9rem;
 }
