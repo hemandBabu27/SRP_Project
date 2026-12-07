@@ -1,6 +1,7 @@
 -- TRACE private evidence and consent-gated face-review workflow.
 -- Review and apply to the existing project before enabling the API.
 alter table public.posts
+  add column if not exists face_processing_consent boolean not null default false,
   add column if not exists private_evidence_path text;
 
 create table if not exists public.face_match_reviews (
