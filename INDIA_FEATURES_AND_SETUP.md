@@ -66,6 +66,28 @@ Implement processing in a trusted server/Edge Function:
 
 **Implementation status:** the database fields and integration design are prepared. A deployed metadata-extraction Edge Function and image-processing pipeline still need to be added and tested before claiming automatic extraction works.
 
+
+### Deploy the metadata extractor
+The repository includes `supabase/functions/extract-image-metadata/index.ts`. It accepts an authenticated request with a case ID and a private Storage path, verifies that the caller owns the case and their own storage folder, downloads from the private `case-evidence` bucket, reads selected EXIF fields with GPS parsing disabled, and saves a review-pending metadata object.
+
+Deploy it from a local clone after installing the Supabase CLI and linking the project:
+```bash
+supabase login
+supabase link --project-ref xljqlrefddjjvebjbxao
+supabase functions deploy extract-image-metadata
+```
+
+Call it with the user's access token (not a service-role key):
+```http
+POST https://xljqlrefddjjvebjbxao.supabase.co/functions/v1/extract-image-metadata
+Authorization: Bearer <user_access_token>
+Content-Type: application/json
+
+{"postId":"<owned-post-uuid>","storagePath":"<user-uuid>/<private-image-name>"}
+```
+
+The private bucket and the application's upload flow must use the same `user-uuid/...` path convention. The function is committed but has **not** been deployed or tested against your live project. It does not perform OCR, face recognition, or GPS extraction. Review extracted fields before displaying them.
+
 ## Important launch checks
 - Fix public profile reads so phone numbers and private contact data are never exposed.
 - The current base schema makes posts publicly readable and allows owners to update/delete their own posts. Add moderator review, rate limiting, spam reporting and stricter field-level exposure before production.
