@@ -41,6 +41,7 @@
 
     let image_url = '';
     let imagePath = '';
+    let privateEvidencePath = '';
     
     // Upload image if provided
     if (image && image.size > 0) {
@@ -64,6 +65,17 @@
         .getPublicUrl(filePath);
         
       image_url = urlData.publicUrl;
+
+      // Keep an original copy in private evidence storage for metadata processing.
+      privateEvidencePath = `${userId}/found/${Date.now()}-${fileName}`;
+      const { error: evidenceError } = await supabase.storage
+        .from('case-evidence')
+        .upload(privateEvidencePath, image, { upsert: false });
+      if (evidenceError) {
+        errorMessage = 'Public image uploaded, but private evidence upload failed: ' + evidenceError.message;
+        loading = false;
+        return;
+      }
     }
 
     // Insert post
@@ -90,9 +102,9 @@
       errorMessage = insertError.message;
       loading = false;
     } else {
-      if (imagePath && createdPost?.id) {
+      if (privateEvidencePath && createdPost?.id) {
         const { error: metadataError } = await supabase.functions.invoke('extract-image-metadata', {
-          body: { postId: createdPost.id, storagePath: imagePath }
+          body: { postId: createdPost.id, storagePath: privateEvidencePath }
         });
         if (metadataError) console.warn('Image metadata extraction will need retry:', metadataError.message);
       }
