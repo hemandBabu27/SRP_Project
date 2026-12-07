@@ -1,10 +1,11 @@
 <script lang="ts">
   import PostCard from '$lib/components/PostCard.svelte';
-  import { language } from '$lib/language.svelte';
+  import { languageState } from '$lib/language.svelte';
   import { translate, exactWordMatch } from '$lib/i18n';
   let { data } = $props();
   let filter = $state('ALL');
   let searchText = $state('');
+  const language = $derived(languageState.value);
   const t = (key: Parameters<typeof translate>[1]) => translate(language, key);
   let filteredPosts = $derived(data.posts.filter((p) => {
     const typeMatches = filter === 'ALL' || p.post_type === filter;
