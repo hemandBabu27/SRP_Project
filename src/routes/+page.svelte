@@ -8,7 +8,7 @@
   const t = (key: Parameters<typeof translate>[1]) => translate(language, key);
   let filteredPosts = $derived(data.posts.filter((p) => {
     const typeMatches = filter === 'ALL' || p.post_type === filter;
-    const queryWords = searchText.normalize('NFC').trim().split(/\\s+/u).filter(Boolean);
+    const queryWords = searchText.normalize('NFC').trim().split(/\s+/u).filter(Boolean);
     const searchable = [p.full_name, p.description, p.last_seen_location, p.district, p.state, ...(p.alternate_names ?? [])].filter(Boolean).join(' ');
     const textMatches = queryWords.length === 0 || queryWords.every((word) => exactWordMatch(word, searchable));
     return typeMatches && textMatches;
