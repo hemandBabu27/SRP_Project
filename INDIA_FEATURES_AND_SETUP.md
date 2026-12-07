@@ -1,4 +1,4 @@
-# SAHAYA — India-ready missing-person and found-person support
+# TRACE — Track, Report And Connect Everyone
 
 ## Product direction
 This project is a community-led missing/found-person coordination tool. It is not an official police database. Use emergency number **112** for immediate danger and encourage families to file a missing-person report with the nearest police station.
@@ -17,7 +17,7 @@ For local development, copy `.env.example` to `.env` and fill in the publishable
 
 ## India-focused additions
 - State, district, PIN code, police station, landmark and optional map coordinates.
-- Malayalam, Hindi and English interface.
+- English-only interface and English case-entry workflow.
 - Clothing, identifying marks, alternate names and last-seen details.
 - Private sighting submissions with reporter contact details hidden from public feeds.
 - Case status, moderator verification and an audit trail.
@@ -64,11 +64,11 @@ Implement processing in a trusted server/Edge Function:
 - Do not extract or publish hidden personal details; never expose EXIF/device identifiers publicly.
 - Original evidence stays in private `case-evidence`; create a sanitized public thumbnail only with uploader approval.
 
-**Implementation status:** the database fields and integration design are prepared. A deployed metadata-extraction Edge Function and image-processing pipeline still need to be added and tested before claiming automatic extraction works.
+**Implementation status:** the database fields and integration design are prepared. The metadata-extraction Edge Function is connected to the found-person submission flow. It still requires the private case-evidence bucket, deployment, correct Storage policies and live testing before automatic extraction can be considered operational.
 
 
 ### Deploy the metadata extractor
-The repository includes `supabase/functions/extract-image-metadata/index.ts`. It accepts an authenticated request with a case ID and a private Storage path, verifies that the caller owns the case and their own storage folder, downloads from the private `case-evidence` bucket, reads selected EXIF fields with GPS parsing disabled, and saves a review-pending metadata object.
+The repository includes `supabase/functions/extract-image-metadata/index.ts`. The found-person form stores an original image in the private `case-evidence` bucket and invokes the function with the case ID and private storage path. The function verifies that the caller owns the case and storage folder, downloads from the private bucket, reads selected EXIF fields with GPS parsing disabled, and saves a review-pending metadata object.
 
 Deploy it from a local clone after installing the Supabase CLI and linking the project:
 ```bash
@@ -86,10 +86,18 @@ Content-Type: application/json
 {"postId":"<owned-post-uuid>","storagePath":"<user-uuid>/<private-image-name>"}
 ```
 
-The private bucket and the application's upload flow must use the same `user-uuid/...` path convention. The function is committed but has **not** been deployed or tested against your live project. It does not perform OCR, face recognition, or GPS extraction. Review extracted fields before displaying them.
+The private bucket and the application's upload flow must use the same `user-uuid/...` path convention. The function is committed but has **not** been deployed or tested against your live project. It does not perform OCR, face recognition, or GPS extraction. The found-person form includes an optional consent checkbox for future face-comparison processing; a face-recognition provider/API is not connected yet. Review extracted fields before displaying them.
 
 ## Important launch checks
 - Fix public profile reads so phone numbers and private contact data are never exposed.
 - The current base schema makes posts publicly readable and allows owners to update/delete their own posts. Add moderator review, rate limiting, spam reporting and stricter field-level exposure before production.
 - Validate Indian phone numbers and 6-digit PIN codes server-side.
 - Do not publish a reporter's phone, precise coordinates, police complaint number or identity documents.
+
+## TRACE branding and English-only interface
+The public product name is **TRACE — Track, Report And Connect Everyone**. The website navigation and homepage are English-only; the language selector and Malayalam/Hindi interface have been removed. The application may retain historical language preference values in existing database rows, but the current UI does not offer language switching.
+
+## Current feature implementation status
+- **Found-person metadata:** wired into the found-person submission flow. The uploaded original is copied to private `case-evidence` storage and the metadata Edge Function is invoked after the post is created. EXIF fields are saved as review-pending metadata; GPS is deliberately not parsed. Configure and deploy the function and private bucket before use.
+- **Face recognition:** consent checkboxes and database consent/status fields are present, but an actual comparison API is not connected. Provider selection, server-side adapter, retention/deletion terms, credentials and a verified review workflow are still required. Do not treat the existing text-based match score as face recognition.
+- **Human verification:** any future similarity result must be treated as a lead only and reviewed by an authorized person. No automatic identity confirmation or public match announcement.
