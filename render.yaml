@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: trace-face-api
+    runtime: docker
+    rootDir: face-api
+    region: singapore
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: TRACE_FACE_API_KEY
+        sync: false
+      - key: COSINE_REVIEW_THRESHOLD
+        value: "0.363"
