@@ -4,10 +4,13 @@
   import { supabase } from '$lib/supabaseClient';
   import Button from '$lib/components/Button.svelte';
   import Input from '$lib/components/Input.svelte';
+  import LocationPicker from '$lib/components/LocationPicker.svelte';
 
   let loading = $state(false);
   let userId = $state('');
   let errorMessage = $state('');
+  let locationLatitude = $state<number | null>(null);
+  let locationLongitude = $state<number | null>(null);
 
   onMount(async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -113,6 +116,8 @@
         weight,
         last_seen_date: lastSeenISO,
         last_seen_location: lastSeenLocation,
+      location_latitude: locationLatitude,
+      location_longitude: locationLongitude,
         description,
         image_url,
         status: 'ACTIVE',
@@ -161,6 +166,8 @@
       <Input name="last_seen_date" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" label="Date Found (DD/MM/YYYY)" required />
       <Input name="last_seen_location" type="text" label="Location Found" required />
     </div>
+
+    <LocationPicker bind:latitude={locationLatitude} bind:longitude={locationLongitude} />
 
     <div class="flex flex-col gap-1.5 w-full">
       <label for="description" class="text-sm font-medium text-charcoal">Description, Condition & Current Location</label>
