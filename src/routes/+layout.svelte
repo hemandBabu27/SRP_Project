@@ -6,7 +6,10 @@
 	let { children } = $props();
 </script>
 
-<svelte:head><link rel="icon" href={favicon} /></svelte:head>
+<svelte:head>
+  <title>TRACE</title>
+  <link rel="icon" href={favicon} />
+</svelte:head>
 
 <Navbar />
 <main class="min-h-screen bg-paper py-8">
