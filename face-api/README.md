@@ -42,6 +42,14 @@ The API uses OpenCV Zoo YuNet face detection and SFace face recognition ONNX mod
 - https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
 - https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface
 
-## Current integration status
+## Deploy on Render
 
-This folder is a standalone API implementation. It is **not yet deployed** and is **not yet connected** to TRACE's Supabase Edge Functions or website. The website must call a trusted server-side function that verifies user session, both case permissions and both consent records, downloads the images from the private `case-evidence` bucket, then calls this API using a server-side secret. Never put `TRACE_FACE_API_KEY` in Vercel's public/client variables.
+The repository includes a root-level `render.yaml` Blueprint. In Render, choose **New → Blueprint**, connect `hemandBabu27/SRP_Project`, and deploy the blueprint. Render builds the Docker image from `face-api/Dockerfile` and checks `/health`.
+
+Set the generated long random value for `TRACE_FACE_API_KEY` in the Render service environment. Keep it private. After deployment, copy the service URL (for example, the URL Render assigns) into the Supabase Edge Function secret `TRACE_FACE_API_URL`, and set the same key as `TRACE_FACE_API_KEY` in Supabase. Do not add either secret to Vercel public/client variables.
+
+## Website integration status
+
+The Supabase Edge Function at `supabase/functions/compare-case-images` is the server-side gateway. It verifies an authenticated reviewer, checks that both active reports have explicit consent and private evidence paths, downloads images from the private `case-evidence` bucket, calls this API, and records the review. Deploy it with the Supabase CLI after setting its required secrets, including `TRACE_REVIEWER_USER_IDS` (comma-separated authorized reviewer UUIDs).
+
+The missing- and found-report forms store the private evidence path only when the submitter checks the face-processing consent box. The reviewer-facing website workflow still needs to be completed before this is ready for operational use. Keep all comparisons limited to authorized, consented case review. Never expose the API key in browser code.
