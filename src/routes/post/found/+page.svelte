@@ -21,7 +21,7 @@
 
   const formatDateInput = (event: Event) => {
     const input = event.currentTarget as HTMLInputElement;
-    const digits = input.value.replace(/\\D/g, '').slice(0, 8);
+    const digits = input.value.replace(/\D/g, '').slice(0, 8);
     let formatted = digits;
     if (digits.length > 4) formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
     else if (digits.length > 2) formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
@@ -172,7 +172,7 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <Input name="last_seen_date" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" label="Date Found (DD/MM/YYYY)" required />
+      <Input name="last_seen_date" type="text" inputmode="numeric" autocomplete="off" oninput={formatDateInput} placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" label="Date Found (DD/MM/YYYY)" required />
       <Input name="last_seen_location" type="text" label="Location Found" required />
     </div>
 
