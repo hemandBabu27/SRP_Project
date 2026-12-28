@@ -11,9 +11,7 @@
 
   onMount(async () => {
     const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
-      userId = user.id;
-    }
+    if (user) userId = user.id;
   });
 
   const handleSubmit = async (e: Event) => {
@@ -29,7 +27,6 @@
 
     const form = e.target as HTMLFormElement;
     const formData = new FormData(form);
-    
     const fullName = formData.get('full_name')?.toString();
     const age = parseInt(formData.get('age')?.toString() || '0');
     const height = formData.get('height')?.toString();
@@ -38,48 +35,61 @@
     const lastSeenLocation = formData.get('last_seen_location')?.toString();
     const description = formData.get('description')?.toString();
     const image = formData.get('image') as File | null;
+    const faceConsent = formData.get('face_processing_consent') === 'on';
 
-    let image_url = '';\n    let privateEvidencePath = '';
-    
-    // Upload image if provided
+    let image_url = '';
+    let privateEvidencePath = '';
+
     if (image && image.size > 0) {
-      const fileExt = image.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
+      if (image.size > 10 * 1024 * 1024) {
+        errorMessage = 'Photographs must be 10 MB or smaller.';
+        loading = false;
+        return;
+      }
+      const fileExt = image.name.split('.').pop()?.toLowerCase() || 'jpg';
+      const fileName = `${crypto.randomUUID()}.${fileExt}`;
       const filePath = `missing/${fileName}`;
-      
+
       const { error: uploadError } = await supabase.storage
         .from('images')
         .upload(filePath, image);
-        
       if (uploadError) {
         errorMessage = 'Failed to upload image: ' + uploadError.message;
         loading = false;
         return;
       }
-      
-      const { data: urlData } = supabase.storage
-        .from('images')
-        .getPublicUrl(filePath);
-        
+
+      const { data: urlData } = supabase.storage.from('images').getPublicUrl(filePath);
       image_url = urlData.publicUrl;
+
+      if (faceConsent) {
+        privateEvidencePath = `${userId}/missing/${Date.now()}-${fileName}`;
+        const { error: evidenceError } = await supabase.storage
+          .from('case-evidence')
+          .upload(privateEvidencePath, image, { upsert: false });
+        if (evidenceError) {
+          errorMessage = 'Private evidence upload failed: ' + evidenceError.message;
+          loading = false;
+          return;
+        }
+      }
     }
 
-    // Insert post
-    const { data: createdPost, error: insertError } = await supabase
-      .from('posts')
-      .insert({
-        user_id: userId,
-        post_type: 'MISSING',
-        full_name: fullName,
-        age,
-        height,
-        weight,
-        last_seen_date: new Date(lastSeenDate!).toISOString(),
-        last_seen_location: lastSeenLocation,
-        description,
-        image_url,
-        status: 'ACTIVE'
-      });
+    const { error: insertError } = await supabase.from('posts').insert({
+      user_id: userId,
+      post_type: 'MISSING',
+      full_name: fullName,
+      age,
+      height,
+      weight,
+      last_seen_date: new Date(lastSeenDate!).toISOString(),
+      last_seen_location: lastSeenLocation,
+      description,
+      image_url,
+      status: 'ACTIVE',
+      face_processing_consent: faceConsent,
+      private_evidence_path: privateEvidencePath || null
+    });
 
     if (insertError) {
       errorMessage = insertError.message;
@@ -117,35 +127,22 @@
 
     <div class="flex flex-col gap-1.5 w-full">
       <label for="description" class="text-sm font-medium text-charcoal">Description & Identifying Features</label>
-      <textarea 
-        id="description" 
-        name="description" 
-        rows="4" 
-        class="px-3 py-2 bg-white border border-outline rounded-md text-charcoal focus:outline-none focus:ring-2 focus:ring-charcoal focus:ring-offset-1 transition-shadow"
-        required
-      ></textarea>
+      <textarea id="description" name="description" rows="4" class="px-3 py-2 bg-white border border-outline rounded-md text-charcoal focus:outline-none focus:ring-2 focus:ring-charcoal focus:ring-offset-1 transition-shadow" required></textarea>
     </div>
 
     <div class="flex flex-col gap-1.5 w-full">
       <label for="image" class="text-sm font-medium text-charcoal">Recent Photograph</label>
-      <input 
-        type="file" 
-        id="image" 
-        name="image" 
-        accept="image/*"
-        class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-paper file:text-charcoal hover:file:bg-outline/20"
-      />
+      <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-paper file:text-charcoal hover:file:bg-outline/20" />
+      <p class="text-xs text-gray-500">JPEG, PNG or WebP. Maximum 10 MB.</p>
     </div>
-    
+
     <label class="flex items-start gap-3 rounded-lg border border-outline bg-paper p-3 text-sm text-gray-700">
       <input type="checkbox" name="face_processing_consent" class="mt-1" />
       <span>I am authorized to submit this image and consent to optional face-comparison processing to identify possible found-person reports. I understand that any result is only a lead for human review.</span>
     </label>
 
     {#if errorMessage}
-      <div class="text-functional-amber text-sm font-medium p-3 bg-red-50 rounded-md">
-        {errorMessage}
-      </div>
+      <div class="text-functional-amber text-sm font-medium p-3 bg-red-50 rounded-md">{errorMessage}</div>
     {/if}
 
     <Button type="submit" class="w-full" variant="danger" disabled={loading || !userId}>
