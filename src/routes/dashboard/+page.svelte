@@ -35,7 +35,7 @@
       // Fetch user's posts
       const { data, error } = await supabase
         .from('posts')
-        .select('*')
+        .select('id,user_id,post_type,full_name,age,height,weight,last_seen_date,last_seen_location,description,image_url,status,created_at')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false });
         
@@ -47,7 +47,7 @@
       // In a production app with many rows, this should be a server-side RPC or have pagination/limits.
       const { data: foundData, error: foundError } = await supabase
         .from('posts')
-        .select('*')
+        .select('id,user_id,post_type,full_name,age,height,weight,last_seen_date,last_seen_location,description,image_url,status,created_at')
         .eq('post_type', 'FOUND')
         .eq('status', 'ACTIVE');
         
