@@ -1,3 +1,29 @@
+-- Base schema must exist before the consent/face-review additions below.
+create extension if not exists pgcrypto;
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text,
+  phone_number text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  post_type text not null check (post_type in ('MISSING', 'FOUND')),
+  full_name text not null,
+  age integer,
+  height text,
+  weight text,
+  last_seen_date timestamptz not null,
+  last_seen_location text not null,
+  description text not null,
+  image_url text,
+  status text not null default 'ACTIVE' check (status in ('ACTIVE', 'RESOLVED')),
+  created_at timestamptz not null default now()
+);
+
 -- TRACE private evidence and consent-gated face-review workflow.
 -- Review and apply to the existing project before enabling the API.
 alter table public.posts
