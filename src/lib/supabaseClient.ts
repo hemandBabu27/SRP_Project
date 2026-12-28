@@ -1,16 +1,20 @@
 import { createClient } from '@supabase/supabase-js';
 import { env } from '$env/dynamic/public';
 
-// SvelteKit exposes only PUBLIC_-prefixed variables to browser code.
-// Existing unprefixed Vercel secrets are intentionally never read here.
-// These safe public defaults match the Supabase project configured for SAHAYA.
+// These public values must both belong to the same Supabase project.
+// Never place a service-role key in browser-visible PUBLIC_* variables.
 const supabaseUrl =
   env.PUBLIC_SUPABASE_URL ||
-  'https://xljqlrefddjjvebjbxao.supabase.co';
+  'https://lwtfusrzdgzdmhshchln.supabase.co';
 
 const supabaseAnonKey =
   env.PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  env.PUBLIC_SUPABASE_ANON_KEY ||
-  'sb_publishable_D_e0Z9vVGv_DSVRI33oIIw_w0_HdUU_';
+  env.PUBLIC_SUPABASE_ANON_KEY;
+
+if (!supabaseAnonKey) {
+  throw new Error(
+    'Missing Supabase public key. Set PUBLIC_SUPABASE_PUBLISHABLE_KEY in Vercel.'
+  );
+}
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
