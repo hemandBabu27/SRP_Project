@@ -17,6 +17,15 @@
     if (user) userId = user.id;
   });
 
+  const formatDateInput = (event: Event) => {
+    const input = event.currentTarget as HTMLInputElement;
+    const digits = input.value.replace(/\\D/g, '').slice(0, 8);
+    let formatted = digits;
+    if (digits.length > 4) formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+    else if (digits.length > 2) formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    input.value = formatted;
+  };
+
   const parseIndianDate = (value: string): string | null => {
     const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
     if (!match) return null;
