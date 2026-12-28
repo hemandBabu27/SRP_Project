@@ -152,7 +152,7 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <Input name="last_seen_date" type="text" inputmode="numeric" autocomplete="off" oninput={formatDateInput} placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" label="Last Seen Date (DD/MM/YYYY)" required />
+      <Input name="last_seen_date" type="text" inputmode="numeric" autocomplete="off" oninput={formatDateInput} placeholder="DD/MM/YYYY" label="Last Seen Date (DD/MM/YYYY)" required />
       <Input name="last_seen_location" type="text" label="Last Seen Location" placeholder="City, State, or specific address" required />
     </div>
 
