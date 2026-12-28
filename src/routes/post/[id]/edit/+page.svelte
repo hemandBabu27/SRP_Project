@@ -1,0 +1,126 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { page } from '$app/state';
+  import { goto } from '$app/navigation';
+  import { supabase } from '$lib/supabaseClient';
+
+  let loading = $state(true);
+  let saving = $state(false);
+  let errorMessage = $state('');
+  let post = $state<any>(null);
+  let fullName = $state('');
+  let age = $state('');
+  let height = $state('');
+  let weight = $state('');
+  let date = $state('');
+  let location = $state('');
+  let description = $state('');
+
+  onMount(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      errorMessage = 'Please log in to edit this report.';
+      loading = false;
+      return;
+    }
+    const { data, error } = await supabase.from('posts')
+      .select('id,user_id,post_type,full_name,age,height,weight,last_seen_date,last_seen_location,description,status')
+      .eq('id', page.params.id).eq('user_id', user.id).single();
+    if (error || !data) {
+      errorMessage = error?.message ?? 'Report not found or you do not own it.';
+    } else {
+      post = data;
+      fullName = data.full_name ?? '';
+      age = data.age?.toString() ?? '';
+      height = data.height ?? '';
+      weight = data.weight ?? '';
+      const d = new Date(data.last_seen_date);
+      date = [String(d.getDate()).padStart(2,'0'), String(d.getMonth()+1).padStart(2,'0'), d.getFullYear()].join('/');
+      location = data.last_seen_location ?? '';
+      description = data.description ?? '';
+    }
+    loading = false;
+  });
+
+  function formatDate(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, '').slice(0, 8);
+    input.value = digits.length > 4 ? digits.slice(0,2)+'/'+digits.slice(2,4)+'/'+digits.slice(4)
+      : digits.length > 2 ? digits.slice(0,2)+'/'+digits.slice(2) : digits;
+    date = input.value;
+  }
+
+  function toISO(value: string): string | null {
+    const digits = value.replace(/\D/g, '');
+    if (digits.length !== 8) return null;
+    const day = Number(digits.slice(0,2)), month = Number(digits.slice(2,4)), year = Number(digits.slice(4));
+    const d = new Date(year, month-1, day);
+    if (d.getFullYear() !== year || d.getMonth() !== month-1 || d.getDate() !== day) return null;
+    return new Date(Date.UTC(year, month-1, day)).toISOString();
+  }
+
+  async function save(event: SubmitEvent) {
+    event.preventDefault();
+    if (!post) return;
+    const isoDate = toISO(date);
+    if (!isoDate) {
+      errorMessage = 'Enter a valid date in DD/MM/YYYY format.';
+      return;
+    }
+    saving = true;
+    errorMessage = '';
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      errorMessage = 'Your session has expired. Please log in again.';
+      saving = false;
+      return;
+    }
+    const { error } = await supabase.from('posts').update({
+      full_name: fullName.trim(),
+      age: Number(age),
+      height: height.trim() || null,
+      weight: weight.trim() || null,
+      last_seen_date: isoDate,
+      last_seen_location: location.trim(),
+      description: description.trim()
+    }).eq('id', post.id).eq('user_id', user.id);
+    if (error) {
+      errorMessage = error.message;
+      saving = false;
+      return;
+    }
+    goto('/dashboard');
+  }
+</script>
+
+<svelte:head><title>Edit Report | TRACE</title></svelte:head>
+
+<div class="max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-lg border border-outline shadow-sm">
+  <h1 class="text-2xl font-bold text-charcoal mb-2">Edit {post?.post_type === 'MISSING' ? 'Missing' : 'Found'} Report</h1>
+  <p class="text-sm text-gray-600 mb-6">Update the information in your report.</p>
+  {#if loading}
+    <p class="text-gray-500 py-8 text-center">Loading report...</p>
+  {:else if errorMessage && !post}
+    <div class="bg-red-50 text-red-800 rounded p-3">{errorMessage}</div>
+  {:else if post}
+    <form onsubmit={save} class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-1" for="full-name">Full Name</label>
+        <input id="full-name" bind:value={fullName} required class="w-full rounded-md border border-outline p-3" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div><label class="block text-sm font-medium mb-1" for="age">Age</label><input id="age" type="number" min="0" bind:value={age} required class="w-full rounded-md border border-outline p-3" /></div>
+        <div><label class="block text-sm font-medium mb-1" for="height">Height (cm)</label><input id="height" bind:value={height} class="w-full rounded-md border border-outline p-3" /></div>
+        <div><label class="block text-sm font-medium mb-1" for="weight">Weight (kg)</label><input id="weight" bind:value={weight} class="w-full rounded-md border border-outline p-3" /></div>
+        <div><label class="block text-sm font-medium mb-1" for="date">Date (DD/MM/YYYY)</label><input id="date" value={date} oninput={formatDate} inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" required class="w-full rounded-md border border-outline p-3" /></div>
+      </div>
+      <div><label class="block text-sm font-medium mb-1" for="location">Location</label><input id="location" bind:value={location} required class="w-full rounded-md border border-outline p-3" /></div>
+      <div><label class="block text-sm font-medium mb-1" for="description">Description</label><textarea id="description" bind:value={description} rows="5" required class="w-full rounded-md border border-outline p-3"></textarea></div>
+      {#if errorMessage}<div class="bg-red-50 text-red-800 rounded p-3 text-sm">{errorMessage}</div>{/if}
+      <div class="flex gap-3">
+        <button type="submit" disabled={saving} class="rounded-md bg-charcoal text-white px-5 py-2.5 font-medium disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
+        <button type="button" onclick={() => goto('/dashboard')} class="rounded-md border border-outline px-5 py-2.5">Cancel</button>
+      </div>
+    </form>
+  {/if}
+</div>
