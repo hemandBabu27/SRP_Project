@@ -16,6 +16,17 @@
     }
   });
 
+  const parseIndianDate = (value: string): string | null => {
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
+    if (!match) return null;
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    const year = Number(match[3]);
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+    return new Date(Date.UTC(year, month - 1, day)).toISOString();
+  };
+
   const handleSubmit = async (e: Event) => {
     e.preventDefault();
     loading = true;
@@ -39,6 +50,12 @@
     const description = formData.get('description')?.toString();
     const image = formData.get('image') as File | null;
     const faceConsent = formData.get('face_processing_consent') === 'on';
+    const lastSeenISO = parseIndianDate(lastSeenDate || '');
+    if (!lastSeenISO) {
+      errorMessage = 'Enter the date in DD/MM/YYYY format.';
+      loading = false;
+      return;
+    }
 
     let image_url = '';
     let privateEvidencePath = '';
@@ -94,7 +111,7 @@
         age,
         height,
         weight,
-        last_seen_date: new Date(lastSeenDate!).toISOString(),
+        last_seen_date: lastSeenISO,
         last_seen_location: lastSeenLocation,
         description,
         image_url,
@@ -136,12 +153,12 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <Input name="full_name" type="text" label="Full Name (if known, else 'Unknown')" required />
       <Input name="age" type="number" label="Approximate Age" required />
-      <Input name="height" type="text" label="Approximate Height" />
-      <Input name="weight" type="text" label="Approximate Weight" />
+      <Input name="height" type="number" min="0" step="0.1" inputmode="decimal" label="Approximate Height (cm)" placeholder="e.g. 170" />
+      <Input name="weight" type="number" min="0" step="0.1" inputmode="decimal" label="Approximate Weight (kg)" placeholder="e.g. 65" />
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <Input name="last_seen_date" type="date" label="Date Found" required />
+      <Input name="last_seen_date" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" label="Date Found (DD/MM/YYYY)" required />
       <Input name="last_seen_location" type="text" label="Location Found" required />
     </div>
 
