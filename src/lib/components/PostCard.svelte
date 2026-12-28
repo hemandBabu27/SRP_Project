@@ -30,10 +30,26 @@
     ? 'RESOLVED' 
     : (isMissing ? 'ACTIVE SEARCH' : 'FOUND PERSON'));
 
-  const formatMeasurement = (value: string | null | undefined, unit: 'cm' | 'kg') => {
-    if (!value) return 'Unknown';
-    const numeric = Number(value);
-    return Number.isFinite(numeric) && value.trim() !== '' ? `${numeric} ${unit}` : value;
+    const formatMeasurement = (value: string | null | undefined, unit: 'cm' | 'kg') => {
+    if (!value?.trim()) return 'Unknown';
+    const raw = value.trim();
+    const numeric = Number(raw);
+    if (Number.isFinite(numeric)) return `${Number(numeric.toFixed(1))} ${unit}`;
+
+    const clean = raw.replace(/,/g, '');
+    if (unit === 'kg') {
+      const pounds = /^(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)$/i.exec(clean);
+      if (pounds) return `${(Number(pounds[1]) * 0.45359237).toFixed(1)} kg`;
+    } else {
+      const feetInches = /^(\d+(?:\.\d+)?)\s*(?:'|ft|feet)\s*(\d+(?:\.\d+)?)?\s*(?:"|in|inches?)?$/i.exec(clean);
+      const inches = /^(\d+(?:\.\d+)?)\s*(?:"|in|inches?)$/i.exec(clean);
+      if (feetInches) {
+        const totalInches = Number(feetInches[1]) * 12 + Number(feetInches[2] || 0);
+        return `${(totalInches * 2.54).toFixed(1)} cm`;
+      }
+      if (inches) return `${(Number(inches[1]) * 2.54).toFixed(1)} cm`;
+    }
+    return raw;
   };
 
   let formattedDate = $derived(new Date(post.last_seen_date).toLocaleDateString('en-IN', {
