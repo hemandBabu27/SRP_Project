@@ -38,17 +38,21 @@
     const lastSeenLocation = formData.get('last_seen_location')?.toString();
     const description = formData.get('description')?.toString();
     const image = formData.get('image') as File | null;
+    const faceConsent = formData.get('face_processing_consent') === 'on';
 
     let image_url = '';
-    let imagePath = '';
     let privateEvidencePath = '';
     
     // Upload image if provided
     if (image && image.size > 0) {
-      const fileExt = image.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
+      if (image.size > 10 * 1024 * 1024) {
+        errorMessage = 'Photographs must be 10 MB or smaller.';
+        loading = false;
+        return;
+      }
+      const fileExt = image.name.split('.').pop()?.toLowerCase() || 'jpg';
+      const fileName = `${crypto.randomUUID()}.${fileExt}`;
       const filePath = `found/${fileName}`;
-      imagePath = filePath;
       
       const { error: uploadError } = await supabase.storage
         .from('images')
@@ -66,15 +70,17 @@
         
       image_url = urlData.publicUrl;
 
-      // Keep an original copy in private evidence storage for metadata processing.
-      privateEvidencePath = `${userId}/found/${Date.now()}-${fileName}`;
-      const { error: evidenceError } = await supabase.storage
-        .from('case-evidence')
-        .upload(privateEvidencePath, image, { upsert: false });
-      if (evidenceError) {
-        errorMessage = 'Public image uploaded, but private evidence upload failed: ' + evidenceError.message;
-        loading = false;
-        return;
+      // Store private evidence only when explicit face-processing consent is given.
+      if (faceConsent) {
+        privateEvidencePath = `${userId}/found/${Date.now()}-${fileName}`;
+        const { error: evidenceError } = await supabase.storage
+          .from('case-evidence')
+          .upload(privateEvidencePath, image, { upsert: false });
+        if (evidenceError) {
+          errorMessage = 'Private evidence upload failed: ' + evidenceError.message;
+          loading = false;
+          return;
+        }
       }
     }
 
@@ -93,7 +99,8 @@
         description,
         image_url,
         status: 'ACTIVE',
-        face_processing_consent: formData.get('face_processing_consent') === 'on'
+        face_processing_consent: faceConsent,
+        private_evidence_path: privateEvidencePath || null
       })
       .select('id')
       .single();
