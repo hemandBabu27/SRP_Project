@@ -19,8 +19,14 @@
 		isResolved ? 'RESOLVED' : isMissing ? 'ACTIVE SEARCH' : 'FOUND PERSON'
 	);
 
+	const formatMeasurement = (value: string | null | undefined, unit: 'cm' | 'kg') => {
+		if (!value) return 'Unknown';
+		const numeric = Number(value);
+		return Number.isFinite(numeric) && value.trim() !== '' ? `${numeric} ${unit}` : value;
+	};
+
 	let formattedDate = $derived(
-		new Date(post.last_seen_date).toLocaleDateString('en-US', {
+		new Date(post.last_seen_date).toLocaleDateString('en-IN', {
 			weekday: 'long',
 			year: 'numeric',
 			month: 'long',
@@ -59,11 +65,11 @@
 				</div>
 				<div class="flex items-center text-charcoal">
 					<span class="font-bold w-24">Height:</span>
-					<span>{post.height || 'Unknown'}</span>
+					<span>{formatMeasurement(post.height, 'cm')}</span>
 				</div>
 				<div class="flex items-center text-charcoal">
 					<span class="font-bold w-24">Weight:</span>
-					<span>{post.weight || 'Unknown'}</span>
+					<span>{formatMeasurement(post.weight, 'kg')}</span>
 				</div>
 			</div>
 
