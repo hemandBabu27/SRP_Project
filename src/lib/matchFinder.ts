@@ -38,30 +38,31 @@ export function calculateMatchScore(missing: Post, found: Post): number {
     score += 2; // logical timeline
   }
 
-  // 2. Age Check: within +/- 3 years
-  const ageDiff = Math.abs(missing.age - found.age);
-  if (ageDiff === 0) {
-    score += 4;
-  } else if (ageDiff <= 3) {
-    score += 2;
+  // 2. Age Check: allow up to +/- 5 years for a possible lead.
+  const ageDiff = Math.abs(Number(missing.age) - Number(found.age));
+  if (Number.isFinite(ageDiff)) {
+    if (ageDiff === 0) {
+      score += 4;
+    } else if (ageDiff <= 5) {
+      score += 2;
+    }
   }
 
-  // 3. Name Check
-  const missingName = missing.full_name.trim().toLowerCase();
-  const foundName = found.full_name.trim().toLowerCase();
-  
-  if (foundName !== 'unknown' && foundName !== '') {
+  // 3. Name Check. Unknown/unavailable names are neutral, not a mismatch.
+  const missingName = (missing.full_name || '').trim().toLowerCase();
+  const foundName = (found.full_name || '').trim().toLowerCase();
+  const unknownNames = ['unknown', 'not known', 'unidentified', ''];
+  const missingNameKnown = !unknownNames.includes(missingName);
+  const foundNameKnown = !unknownNames.includes(foundName);
+
+  if (missingNameKnown && foundNameKnown) {
     if (missingName === foundName) {
-      score += 5; // Exact match
+      score += 5;
     } else {
-      // Partial match (e.g. first name matches)
-      const missingParts = missingName.split(' ');
-      const foundParts = foundName.split(' ');
-      
+      const missingParts = missingName.split(/\s+/);
+      const foundParts = foundName.split(/\s+/);
       const hasSharedName = missingParts.some(part => part.length > 2 && foundParts.includes(part));
-      if (hasSharedName) {
-        score += 3;
-      }
+      if (hasSharedName) score += 3;
     }
   }
 
@@ -75,7 +76,7 @@ export function calculateMatchScore(missing: Post, found: Post): number {
 export function findMatchesForMissing(missing: Post, allFoundPosts: Post[]): MatchResult[] {
   if (missing.post_type !== 'MISSING' || missing.status !== 'ACTIVE') return [];
 
-  const threshold = 3; // Minimum score to be considered a possible match
+  const threshold = 2; // Conservative minimum for a possible lead; never confirms identity
   
   const matches = allFoundPosts
     .filter(found => found.status === 'ACTIVE') // Only match with active found posts
