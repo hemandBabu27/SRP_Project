@@ -13,7 +13,7 @@
   <div class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
     <a href="/" class="flex flex-col justify-center" aria-label="TRACE">
       <span class="block text-xl font-extrabold tracking-tight text-charcoal">TRACE</span>
-      <span class="text-[10px] font-semibold uppercase tracking-[0.13em] text-gray-500">Track, Report And Connect Everyone</span>
+      <span class="text-[10px] font-semibold tracking-[0.02em] text-gray-500">Track, Report And Connect Everyone</span>
     </a>
     <div class="hidden items-center gap-5 lg:flex">
       {#each navLinks as link}
