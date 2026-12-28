@@ -29,11 +29,11 @@
   };
 
   const parseIndianDate = (value: string): string | null => {
-    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
-    if (!match) return null;
-    const day = Number(match[1]);
-    const month = Number(match[2]);
-    const year = Number(match[3]);
+    const digits = value.replace(/\D/g, '');
+    if (digits.length !== 8) return null;
+    const day = Number(digits.slice(0, 2));
+    const month = Number(digits.slice(2, 4));
+    const year = Number(digits.slice(4, 8));
     const date = new Date(year, month - 1, day);
     if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
     return new Date(Date.UTC(year, month - 1, day)).toISOString();
