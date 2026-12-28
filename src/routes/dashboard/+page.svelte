@@ -141,14 +141,14 @@
                 <div class="border-t border-outline bg-amber-50/50 p-6">
                   <div class="flex items-center gap-2 mb-3">
                     <AlertCircle class="text-functional-amber w-5 h-5" />
-                    <h4 class="font-bold text-functional-amber text-lg">Possible Match Found!</h4>
+                    <h4 class="font-bold text-functional-amber text-lg">Possible details-based lead</h4>
                   </div>
                   
                   <div class="bg-white p-4 rounded border border-outline/50 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
                     <div>
-                      <p class="font-bold text-charcoal">Most Probable Match: {topMatch.post.full_name}</p>
+                      <p class="font-bold text-charcoal">Best details-based candidate: {topMatch.post.full_name}</p>
                       <p class="text-sm text-gray-600">Found on {new Date(topMatch.post.last_seen_date).toLocaleDateString()} at {topMatch.post.last_seen_location}</p>
-                      <p class="text-xs font-semibold text-functional-amber mt-1">Match Score: {topMatch.score}</p>
+                      <p class="text-xs font-semibold text-functional-amber mt-1">Details compatibility points: {topMatch.score}</p>
                     </div>
                     <a href={`/post/${topMatch.post.id}`} class="shrink-0 text-sm bg-functional-amber text-white px-4 py-2 rounded font-medium hover:bg-opacity-90">
                       View Profile &rarr;
