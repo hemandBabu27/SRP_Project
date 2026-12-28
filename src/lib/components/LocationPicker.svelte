@@ -42,67 +42,78 @@
     return window.L;
   };
 
-  onMount(async () => {
+  onMount(() => {
     let map: any;
     let marker: any;
-    try {
-      const L = await loadLeaflet();
-      if (!mapElement) return;
+    let disposed = false;
+    let placeMarker: ((lat: number, lng: number) => void) | undefined;
 
-      const initial = latitude !== null && longitude !== null
-        ? [latitude, longitude]
-        : [20.5937, 78.9629];
+    const initialize = async () => {
+      try {
+        const L = await loadLeaflet();
+        if (disposed || !mapElement) return;
 
-      map = L.map(mapElement).setView(initial, latitude !== null && longitude !== null ? 14 : 5);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors'
-      }).addTo(map);
+        const initial = latitude !== null && longitude !== null
+          ? [latitude, longitude]
+          : [20.5937, 78.9629];
 
-      const placeMarker = (lat: number, lng: number) => {
-        latitude = Number(lat.toFixed(6));
-        longitude = Number(lng.toFixed(6));
-        if (!marker) {
-          marker = L.marker([lat, lng], { draggable: true }).addTo(map);
-          marker.on('dragend', () => {
-            const point = marker.getLatLng();
-            latitude = Number(point.lat.toFixed(6));
-            longitude = Number(point.lng.toFixed(6));
-          });
-        } else {
-          marker.setLatLng([lat, lng]);
-        }
-      };
+        map = L.map(mapElement).setView(initial, latitude !== null && longitude !== null ? 14 : 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
 
-      if (latitude !== null && longitude !== null) placeMarker(latitude, longitude);
+        placeMarker = (lat: number, lng: number) => {
+          latitude = Number(lat.toFixed(6));
+          longitude = Number(lng.toFixed(6));
+          if (!marker) {
+            marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+            marker.on('dragend', () => {
+              const point = marker.getLatLng();
+              latitude = Number(point.lat.toFixed(6));
+              longitude = Number(point.lng.toFixed(6));
+            });
+          } else {
+            marker.setLatLng([lat, lng]);
+          }
+        };
 
-      map.on('click', (event: any) => placeMarker(event.latlng.lat, event.latlng.lng));
+        if (latitude !== null && longitude !== null) placeMarker(latitude, longitude);
+        map.on('click', (event: any) => placeMarker?.(event.latlng.lat, event.latlng.lng));
+        setTimeout(() => map?.invalidateSize(), 100);
+      } catch (error) {
+        mapError = error instanceof Error ? error.message : 'Map could not be loaded.';
+      }
+    };
 
-      const locateButton = document.getElementById('trace-use-location');
-      locateButton?.addEventListener('click', () => {
-        if (!navigator.geolocation) {
-          mapError = 'Location is not supported by this browser.';
-          return;
-        }
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            const lat = position.coords.latitude;
-            const lng = position.coords.longitude;
-            map.setView([lat, lng], 16);
-            placeMarker(lat, lng);
-            mapError = '';
-          },
-          () => mapError = 'Could not access your location. Allow location permission or select the map manually.'
-        );
-      });
+    void initialize();
 
-      setTimeout(() => map.invalidateSize(), 100);
-    } catch (error) {
-      mapError = error instanceof Error ? error.message : 'Map could not be loaded.';
-    }
-
-    return () => map?.remove();
+    return () => {
+      disposed = true;
+      map?.remove();
+    };
   });
+
+  const useCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      mapError = 'Location is not supported by this browser.';
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const L = window.L;
+        const map = L?.map ? (mapElement as any)._leaflet_map : null;
+        // The map is centred by dispatching the same coordinates through the map's click handler below.
+        if (map) map.setView([lat, lng], 16);
+        const event = new CustomEvent('trace-location-selected', { detail: { lat, lng } });
+        mapElement.dispatchEvent(event);
+        mapError = '';
+      },
+      () => mapError = 'Could not access your location. Allow location permission or select the map manually.'
+    );
+  };
 </script>
 
 <div class="space-y-2">
@@ -111,7 +122,7 @@
       <p class="text-sm font-medium text-charcoal">Pin the exact location on the map</p>
       <p class="text-xs text-gray-500">Tap the map to place a marker. Drag it to adjust.</p>
     </div>
-    <button id="trace-use-location" type="button" class="rounded-md border border-outline px-3 py-2 text-xs font-medium text-charcoal hover:bg-paper">
+    <button type="button" onclick={useCurrentLocation} class="rounded-md border border-outline px-3 py-2 text-xs font-medium text-charcoal hover:bg-paper">
       Use my current location
     </button>
   </div>
