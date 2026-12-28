@@ -3,7 +3,6 @@
   import { Menu, X } from '@lucide/svelte';
   let isMobileMenuOpen = $state(false);
   const navLinks = [
-    { href: '/', label: 'Home' },
     { href: '/post/lost', label: 'Report Missing' },
     { href: '/post/found', label: 'Report Found' },
     { href: '/dashboard', label: 'Dashboard' }
@@ -12,9 +11,9 @@
 <svelte:head><title>TRACE — Track, Report And Connect Everyone</title><meta name="theme-color" content="#16834a" /></svelte:head>
 <nav class="sticky top-0 z-50 border-b border-outline bg-white/95 backdrop-blur">
   <div class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-    <a href="/" class="flex items-center gap-3" aria-label="TRACE home">
-      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-india-saffron via-white to-india-green text-lg font-black text-charcoal shadow-sm">T</span>
-      <span><span class="block text-xl font-extrabold tracking-tight text-charcoal">TRACE</span><span class="hidden text-[10px] font-semibold uppercase tracking-[0.13em] text-gray-500 sm:block">Track, Report And Connect Everyone</span></span>
+    <a href="/" class="flex flex-col justify-center" aria-label="TRACE">
+      <span class="block text-xl font-extrabold tracking-tight text-charcoal">TRACE</span>
+      <span class="text-[10px] font-semibold uppercase tracking-[0.13em] text-gray-500">Track, Report And Connect Everyone</span>
     </a>
     <div class="hidden items-center gap-5 lg:flex">
       {#each navLinks as link}
