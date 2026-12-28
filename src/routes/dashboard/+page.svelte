@@ -147,7 +147,7 @@
                   <div class="bg-white p-4 rounded border border-outline/50 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
                     <div>
                       <p class="font-bold text-charcoal">Best details-based candidate: {topMatch.post.full_name}</p>
-                      <p class="text-sm text-gray-600">Found on {new Date(topMatch.post.last_seen_date).toLocaleDateString()} at {topMatch.post.last_seen_location}</p>
+                      <p class="text-sm text-gray-600">Found on {new Date(topMatch.post.last_seen_date).toLocaleDateString('en-IN')} at {topMatch.post.last_seen_location}</p>
                       <p class="text-xs font-semibold text-functional-amber mt-1">Details compatibility points: {topMatch.score}</p>
                     </div>
                     <a href={`/post/${topMatch.post.id}`} class="shrink-0 text-sm bg-functional-amber text-white px-4 py-2 rounded font-medium hover:bg-opacity-90">
