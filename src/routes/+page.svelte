@@ -12,7 +12,7 @@
     return typeMatches && textMatches;
   }));
 </script>
-<svelte:head><title>TRACE | Track, Report And Connect Everyone</title><meta name="description" content="TRACE connects communities to report missing people, share found-person information and support safe reunions across India." /></svelte:head>
+<svelte:head><title>TRACE</title><meta name="description" content="TRACE connects communities to report missing people, share found-person information and support safe reunions across India." /></svelte:head>
 
 <div class="mb-6 flex flex-col justify-between gap-4 border-b border-outline pb-4 sm:flex-row sm:items-end"><div class="min-w-0 flex-1"><p class="text-xs font-bold uppercase tracking-[0.16em] text-india-green">Community case board</p><h2 class="mt-1 text-2xl font-bold text-charcoal">Search Cases</h2><p class="mt-1 text-sm text-gray-600">Search by name, description, district or location. Personal contact details are not displayed.</p><input bind:value={searchText} type="search" placeholder="Search cases..." aria-label="Search cases" class="mt-4 w-full max-w-xl rounded-xl border border-outline bg-white px-4 py-3 text-sm outline-none transition focus:border-india-green" /></div>
   <div class="flex flex-wrap gap-1 rounded-xl border border-outline bg-white p-1">{#each [{value:'ALL',label:'All Cases'},{value:'MISSING',label:'Missing'},{value:'FOUND',label:'Found'}] as option}<button class="rounded-lg px-3 py-2 text-sm font-semibold transition {filter === option.value ? 'bg-[#eaf2ec] text-india-green shadow-sm' : 'text-gray-500 hover:text-charcoal'}" aria-pressed={filter === option.value} onclick={() => filter = option.value}>{option.label}</button>{/each}</div>
