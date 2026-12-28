@@ -89,6 +89,16 @@
     loading = false;
   });
   
+  const handleDelete = async (id: string) => {
+    if (!confirm('Delete this report permanently? This cannot be undone.')) return;
+    const { error } = await supabase.from('posts').delete().eq('id', id).eq('user_id', user.id);
+    if (error) {
+      alert('Could not delete report: ' + error.message);
+      return;
+    }
+    posts = posts.filter(post => post.id !== id);
+  };
+
   const handleMarkResolved = async (id: string) => {
     const { error } = await supabase
       .from('posts')
@@ -158,6 +168,8 @@
                   <a href={`/post/${post.id}`} class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm border-2 border-outline text-charcoal hover:bg-outline/20">
                     View Case
                   </a>
+                  <a href={`/post/${post.id}/edit`} class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm border border-outline text-charcoal hover:bg-paper">Edit</a>
+                  <Button size="sm" variant="secondary" onclick={() => handleDelete(post.id)}>Delete</Button>
                   {#if post.status === 'ACTIVE'}
                     <Button size="sm" variant="primary" onclick={() => handleMarkResolved(post.id)}>
                       Mark as Resolved
@@ -233,6 +245,8 @@
                 <a href={`/post/${post.id}`} class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm border-2 border-outline text-charcoal hover:bg-outline/20">
                   View Case
                 </a>
+                <a href={`/post/${post.id}/edit`} class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm border border-outline text-charcoal hover:bg-paper">Edit</a>
+                <Button size="sm" variant="secondary" onclick={() => handleDelete(post.id)}>Delete</Button>
                 {#if post.status === 'ACTIVE'}
                   <Button size="sm" class="!bg-functional-green hover:!opacity-90" onclick={() => handleMarkResolved(post.id)}>
                     Mark as Resolved
