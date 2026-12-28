@@ -4,6 +4,8 @@
   let { latitude = $bindable<number | null>(null), longitude = $bindable<number | null>(null) } = $props();
   let mapElement: HTMLDivElement;
   let mapError = $state('');
+  let leafletMap: any;
+  let placeMarker: ((lat: number, lng: number) => void) | undefined;
 
   declare global {
     interface Window {
@@ -43,10 +45,8 @@
   };
 
   onMount(() => {
-    let map: any;
     let marker: any;
     let disposed = false;
-    let placeMarker: ((lat: number, lng: number) => void) | undefined;
 
     const initialize = async () => {
       try {
@@ -57,17 +57,17 @@
           ? [latitude, longitude]
           : [20.5937, 78.9629];
 
-        map = L.map(mapElement).setView(initial, latitude !== null && longitude !== null ? 14 : 5);
+        leafletMap = L.map(mapElement).setView(initial, latitude !== null && longitude !== null ? 14 : 5);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
           attribution: '&copy; OpenStreetMap contributors'
-        }).addTo(map);
+        }).addTo(leafletMap);
 
         placeMarker = (lat: number, lng: number) => {
           latitude = Number(lat.toFixed(6));
           longitude = Number(lng.toFixed(6));
           if (!marker) {
-            marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+            marker = L.marker([lat, lng], { draggable: true }).addTo(leafletMap);
             marker.on('dragend', () => {
               const point = marker.getLatLng();
               latitude = Number(point.lat.toFixed(6));
@@ -79,8 +79,8 @@
         };
 
         if (latitude !== null && longitude !== null) placeMarker(latitude, longitude);
-        map.on('click', (event: any) => placeMarker?.(event.latlng.lat, event.latlng.lng));
-        setTimeout(() => map?.invalidateSize(), 100);
+        leafletMap.on('click', (event: any) => placeMarker?.(event.latlng.lat, event.latlng.lng));
+        setTimeout(() => leafletMap?.invalidateSize(), 100);
       } catch (error) {
         mapError = error instanceof Error ? error.message : 'Map could not be loaded.';
       }
@@ -90,7 +90,8 @@
 
     return () => {
       disposed = true;
-      map?.remove();
+      leafletMap?.remove();
+      leafletMap = undefined;
     };
   });
 
@@ -103,12 +104,8 @@
       (position) => {
         const lat = position.coords.latitude;
         const lng = position.coords.longitude;
-        const L = window.L;
-        const map = L?.map ? (mapElement as any)._leaflet_map : null;
-        // The map is centred by dispatching the same coordinates through the map's click handler below.
-        if (map) map.setView([lat, lng], 16);
-        const event = new CustomEvent('trace-location-selected', { detail: { lat, lng } });
-        mapElement.dispatchEvent(event);
+        leafletMap?.setView([lat, lng], 16);
+        placeMarker?.(lat, lng);
         mapError = '';
       },
       () => mapError = 'Could not access your location. Allow location permission or select the map manually.'
