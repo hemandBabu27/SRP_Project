@@ -222,6 +222,7 @@
       {#if myFoundPosts.length > 0}
         <div class="grid grid-cols-1 gap-6">
           {#each myFoundPosts as post (post.id)}
+            {@const possibleMatches = matchesByFoundPostId.get(post.id) || []}
             <div class="bg-white rounded-lg border border-outline overflow-hidden shadow-sm p-6 relative">
               <div class="mb-4">
                 <h3 class="text-xl font-bold text-charcoal">{post.full_name}</h3>
@@ -239,7 +240,6 @@
                 {/if}
               </div>
 
-              {@const possibleMatches = matchesByFoundPostId.get(post.id) || []}
               {#if possibleMatches.length > 0}
                 <div class="mt-5 border-t border-outline bg-amber-50/50 -mx-6 -mb-6 p-6">
                   <div class="flex items-center gap-2 mb-3">
