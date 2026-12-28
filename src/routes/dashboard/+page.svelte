@@ -7,6 +7,7 @@
 
   let posts: Post[] = $state([]);
   let allFoundPosts: Post[] = $state([]);
+  let allMissingPosts: Post[] = $state([]);
   let loading = $state(true);
   let user: any = $state(null);
   
@@ -23,6 +24,24 @@
         const matches = findMatchesForMissing(missingPost, allFoundPosts);
         map.set(missingPost.id, matches);
       }
+    }
+    return map;
+  });
+
+  // Show the same possible-match leads to found reporters as well.
+  let matchesByFoundPostId = $derived.by(() => {
+    const map = new Map<string, MatchResult[]>();
+    for (const foundPost of myFoundPosts) {
+      if (foundPost.status !== 'ACTIVE') continue;
+      const matches = allMissingPosts
+        .filter(missingPost => missingPost.user_id !== user?.id && missingPost.status === 'ACTIVE')
+        .map(missingPost => ({
+          post: missingPost,
+          score: findMatchesForMissing(missingPost, [foundPost])[0]?.score ?? 0
+        }))
+        .filter(match => match.score >= 3)
+        .sort((a, b) => b.score - a.score);
+      map.set(foundPost.id, matches);
     }
     return map;
   });
@@ -54,6 +73,17 @@
       if (!foundError && foundData) {
         // Exclude the user's own found posts from matching to themselves
         allFoundPosts = (foundData as Post[]).filter(p => p.user_id !== user.id);
+      }
+
+      // Fetch active missing reports so found reporters receive the reciprocal leads.
+      const { data: missingData, error: missingError } = await supabase
+        .from('posts')
+        .select('id,user_id,post_type,full_name,age,height,weight,last_seen_date,last_seen_location,description,image_url,status,created_at')
+        .eq('post_type', 'MISSING')
+        .eq('status', 'ACTIVE');
+
+      if (!missingError && missingData) {
+        allMissingPosts = missingData as Post[];
       }
     }
     loading = false;
@@ -208,6 +238,28 @@
                   </Button>
                 {/if}
               </div>
+
+              {@const possibleMatches = matchesByFoundPostId.get(post.id) || []}
+              {#if possibleMatches.length > 0}
+                <div class="mt-5 border-t border-outline bg-amber-50/50 -mx-6 -mb-6 p-6">
+                  <div class="flex items-center gap-2 mb-3">
+                    <AlertCircle class="text-functional-amber w-5 h-5" />
+                    <h4 class="font-bold text-functional-amber text-lg">Possible missing-person match</h4>
+                  </div>
+                  <p class="text-sm text-gray-600 mb-3">TRACE found active missing-person reports with compatible details. The reporter of each missing case will also see this found report as a possible match.</p>
+                  {#each possibleMatches as match}
+                    <div class="bg-white p-4 rounded border border-outline/50 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between mb-2">
+                      <div>
+                        <p class="font-bold text-charcoal">Missing report: {match.post.full_name}</p>
+                        <p class="text-sm text-gray-600">Reported on {new Date(match.post.last_seen_date).toLocaleDateString('en-IN')} · {match.post.last_seen_location}</p>
+                        <p class="text-xs font-semibold text-functional-amber mt-1">Details compatibility points: {match.score}</p>
+                      </div>
+                      <a href={`/post/${match.post.id}`} class="shrink-0 text-sm bg-functional-amber text-white px-4 py-2 rounded font-medium hover:bg-opacity-90">View Possible Match</a>
+                    </div>
+                  {/each}
+                  <p class="text-xs text-gray-500 mt-2">A possible match is only a lead, not confirmation of identity.</p>
+                </div>
+              {/if}
             </div>
           {/each}
         </div>
