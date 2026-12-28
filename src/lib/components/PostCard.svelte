@@ -30,7 +30,13 @@
     ? 'RESOLVED' 
     : (isMissing ? 'ACTIVE SEARCH' : 'FOUND PERSON'));
 
-  let formattedDate = $derived(new Date(post.last_seen_date).toLocaleDateString('en-US', {
+  const formatMeasurement = (value: string | null | undefined, unit: 'cm' | 'kg') => {
+    if (!value) return 'Unknown';
+    const numeric = Number(value);
+    return Number.isFinite(numeric) && value.trim() !== '' ? `${numeric} ${unit}` : value;
+  };
+
+  let formattedDate = $derived(new Date(post.last_seen_date).toLocaleDateString('en-IN', {
     year: 'numeric',
     month: 'short',
     day: 'numeric'
@@ -55,7 +61,7 @@
     <div class="flex justify-between items-start mb-4">
       <div>
         <h3 class="text-2xl font-bold text-charcoal">{post.full_name}</h3>
-        <p class="text-sm text-gray-600 mt-1">Age: {post.age} • Height: {post.height} • Weight: {post.weight}</p>
+        <p class="text-sm text-gray-600 mt-1">Age: {post.age} • Height: {formatMeasurement(post.height, 'cm')} • Weight: {formatMeasurement(post.weight, 'kg')}</p>
       </div>
       <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium uppercase tracking-wider {statusColor}">
         {statusLabel}
