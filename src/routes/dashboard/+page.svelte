@@ -208,10 +208,12 @@
     </div>
   {:else}
     
-    {#if possibleMatchRows.length > 0}
-      <section class="rounded-lg border border-outline bg-white p-5 shadow-sm">
+    <section class="rounded-lg border border-outline bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-charcoal">Instant possible matches</h2>
-        <p class="mt-1 text-sm text-gray-600">TRACE checks new reports automatically. Photos and private details are shared only after both reporters approve.</p>
+        <p class="mt-1 text-sm text-gray-600">TRACE checks report details automatically. Photos and private details are shared only after both reporters approve. Photo similarity is not currently part of automatic matching.</p>
+        {#if possibleMatchRows.length === 0}
+          <p class="mt-3 rounded-md border border-dashed border-outline bg-paper p-4 text-sm text-gray-600">No possible matches have been found yet. TRACE will list compatible reports here.</p>
+        {:else}
         <div class="mt-3 space-y-3">
           {#each possibleMatchRows as match (match.id)}
             {@const counterpart = [...allFoundPosts, ...allMissingPosts].find(item => item.id === (match.missing_reporter_id === user.id ? match.found_post_id : match.missing_post_id))}
@@ -239,6 +241,7 @@
                 {/if}
               {:else}
                 <div class="mt-3 flex flex-wrap gap-2">
+                  <a href={`/chat?missing=${match.missing_post_id}&found=${match.found_post_id}`} class="rounded-md border border-outline bg-white px-3 py-2 text-sm font-semibold text-charcoal hover:bg-paper">TRACE Connect</a>
                   {#if !myApproved}
                     <button disabled={matchActionBusy === match.id} class="rounded-md bg-charcoal px-3 py-2 text-sm font-semibold text-white disabled:opacity-50" onclick={() => approveMatchSharing(match.id, true)}>{matchActionBusy === match.id ? 'Saving…' : 'Approve photo and details sharing'}</button>
                   {:else}
@@ -250,8 +253,8 @@
             </div>
           {/each}
         </div>
+        {/if}
       </section>
-    {/if}
 
     <!-- MISSING TAB -->
     {#if currentTab === 'MISSING'}
