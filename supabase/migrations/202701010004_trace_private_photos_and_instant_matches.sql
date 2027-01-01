@@ -80,34 +80,34 @@ create policy "Owners can upload private case evidence"
   on storage.objects for insert to authenticated
   with check (bucket_id = 'case-evidence' and (storage.foldername(name))[1] = auth.uid()::text);
 
+create or replace function public.can_view_trace_photo(p_object_name text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.posts p
+    where p.private_evidence_path = p_object_name and p.user_id = auth.uid()
+  ) or exists (
+    select 1
+    from public.posts p
+    join public.trace_possible_matches pm
+      on (pm.missing_post_id = p.id or pm.found_post_id = p.id)
+    where p.private_evidence_path = p_object_name
+      and pm.missing_share_approved and pm.found_share_approved
+      and not pm.rejected
+      and (pm.missing_reporter_id = auth.uid() or pm.found_reporter_id = auth.uid())
+  );
+$;
+revoke all on function public.can_view_trace_photo(text) from public, anon;
+grant execute on function public.can_view_trace_photo(text) to authenticated;
+
 drop policy if exists "Owners or mutually approved reporters can view private case evidence" on storage.objects;
 create policy "Owners or mutually approved reporters can view private case evidence"
   on storage.objects for select to authenticated
-  using (
-    bucket_id = 'case-evidence'
-    and (
-      (storage.foldername(name))[1] = auth.uid()::text
-      or exists (
-        select 1
-        from public.posts photo_post
-        join public.trace_possible_matches pm
-          on (
-            (pm.missing_post_id = photo_post.id and pm.found_post_id in (
-              select p.id from public.posts p where p.user_id = auth.uid()
-            ))
-            or
-            (pm.found_post_id = photo_post.id and pm.missing_post_id in (
-              select p.id from public.posts p where p.user_id = auth.uid()
-            ))
-          )
-        where photo_post.private_evidence_path = storage.objects.name
-          and pm.missing_share_approved
-          and pm.found_share_approved
-          and not pm.rejected
-          and (pm.missing_reporter_id = auth.uid() or pm.found_reporter_id = auth.uid())
-      )
-    )
-  );
+  using (bucket_id = 'case-evidence' and public.can_view_trace_photo(name));
 
 drop policy if exists "Owners can delete their private case evidence" on storage.objects;
 create policy "Owners can delete their private case evidence"
@@ -136,6 +136,8 @@ declare
   score integer;
 begin
   if new.status <> 'ACTIVE' then
+    delete from public.trace_possible_matches
+    where missing_post_id = new.id or found_post_id = new.id;
     return new;
   end if;
 
