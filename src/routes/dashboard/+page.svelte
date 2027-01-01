@@ -47,46 +47,32 @@
   });
 
   onMount(async () => {
-    const { data: { user: currentUser } } = await supabase.auth.getUser();
-    user = currentUser;
+    try {
+      // Restore the locally persisted session first; avoid an extra auth network round-trip.
+      const { data: { session } } = await supabase.auth.getSession();
+      user = session?.user ?? null;
+      if (!user) return;
 
-    if (user) {
-      // Fetch user's posts
-      const { data, error } = await supabase
-        .from('posts')
-        .select('id,user_id,post_type,full_name,age,height,weight,last_seen_date,last_seen_location,description,image_url,status,created_at')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
-        
-      if (!error && data) {
-        posts = data as Post[];
-      }
-      
-      // Fetch all active FOUND posts for matching logic
-      // In a production app with many rows, this should be a server-side RPC or have pagination/limits.
-      const { data: foundData, error: foundError } = await supabase
-        .from('posts')
-        .select('id,user_id,post_type,full_name,age,height,weight,last_seen_date,last_seen_location,description,image_url,status,created_at')
-        .eq('post_type', 'FOUND')
-        .eq('status', 'ACTIVE');
-        
-      if (!foundError && foundData) {
-        // Exclude the user's own found posts from matching to themselves
-        allFoundPosts = (foundData as Post[]).filter(p => p.user_id !== user.id);
-      }
+      const columns = 'id,user_id,post_type,full_name,age,height,weight,last_seen_date,last_seen_location,description,image_url,status,created_at';
+      // Fetch the three dashboard datasets concurrently instead of waiting for each request.
+      const [ownResult, foundResult, missingResult] = await Promise.all([
+        supabase.from('posts').select(columns).eq('user_id', user.id).order('created_at', { ascending: false }),
+        supabase.from('posts').select(columns).eq('post_type', 'FOUND').eq('status', 'ACTIVE'),
+        supabase.from('posts').select(columns).eq('post_type', 'MISSING').eq('status', 'ACTIVE')
+      ]);
 
-      // Fetch active missing reports so found reporters receive the reciprocal leads.
-      const { data: missingData, error: missingError } = await supabase
-        .from('posts')
-        .select('id,user_id,post_type,full_name,age,height,weight,last_seen_date,last_seen_location,description,image_url,status,created_at')
-        .eq('post_type', 'MISSING')
-        .eq('status', 'ACTIVE');
-
-      if (!missingError && missingData) {
-        allMissingPosts = missingData as Post[];
+      if (!ownResult.error && ownResult.data) posts = ownResult.data as Post[];
+      if (!foundResult.error && foundResult.data) {
+        allFoundPosts = (foundResult.data as Post[]).filter(p => p.user_id !== user.id);
       }
+      if (!missingResult.error && missingResult.data) {
+        allMissingPosts = missingResult.data as Post[];
+      }
+    } catch (error) {
+      console.error('Dashboard retrieval failed:', error);
+    } finally {
+      loading = false;
     }
-    loading = false;
   });
   
   const handleDelete = async (id: string) => {
