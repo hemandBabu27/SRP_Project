@@ -73,7 +73,6 @@
       return;
     }
 
-    let image_url = '';
     let privateEvidencePath = '';
 
     if (image && image.size > 0) {
@@ -90,10 +89,10 @@
       }
       const fileExt = image.type === 'image/png' ? 'png' : image.type === 'image/webp' ? 'webp' : 'jpg';
       const fileName = crypto.randomUUID() + '.' + fileExt;
-      const filePath = `missing/${fileName}`;
+      const filePath = `${userId}/missing/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
-        .from('images')
+        .from('case-evidence')
         .upload(filePath, image, { contentType: image.type, cacheControl: '3600', upsert: false });
       if (uploadError) {
         errorMessage = t('uploadFailed') + uploadError.message;
@@ -101,23 +100,11 @@
         return;
       }
 
-      const { data: urlData } = supabase.storage.from('images').getPublicUrl(filePath);
-      image_url = urlData.publicUrl;
+      privateEvidencePath = filePath;
 
-      if (faceConsent) {
-        privateEvidencePath = `${userId}/missing/${Date.now()}-${fileName}`;
-        const { error: evidenceError } = await supabase.storage
-          .from('case-evidence')
-          .upload(privateEvidencePath, image, { contentType: image.type, cacheControl: '3600', upsert: false });
-        if (evidenceError) {
-          errorMessage = t('privateUploadFailed') + evidenceError.message;
-          loading = false;
-          return;
-        }
-      }
     }
 
-    const { error: insertError } = await supabase.from('posts').insert({
+    const { data: createdPost, error: insertError } = await supabase.from('posts').insert({
       user_id: userId,
       post_type: 'MISSING',
       full_name: fullName,
@@ -129,16 +116,22 @@
       location_latitude: locationLatitude,
       location_longitude: locationLongitude,
       description,
-      image_url,
+      image_url: null,
       status: 'ACTIVE',
       face_processing_consent: faceConsent,
       private_evidence_path: privateEvidencePath || null
-    });
+    }).select('id').single();
 
     if (insertError) {
       errorMessage = insertError.message;
       loading = false;
     } else {
+      if (faceConsent && privateEvidencePath && createdPost?.id) {
+        const { error: metadataError } = await supabase.functions.invoke('extract-image-metadata', {
+          body: { postId: createdPost.id, storagePath: privateEvidencePath }
+        });
+        if (metadataError) console.warn('Image metadata extraction will need retry:', metadataError.message);
+      }
       goto('/dashboard');
     }
   };
