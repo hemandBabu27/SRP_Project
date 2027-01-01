@@ -136,7 +136,7 @@
       errorMessage = insertError.message;
       loading = false;
     } else {
-      if (privateEvidencePath && createdPost?.id) {
+      if (faceConsent && privateEvidencePath && createdPost?.id) {
         const { error: metadataError } = await supabase.functions.invoke('extract-image-metadata', {
           body: { postId: createdPost.id, storagePath: privateEvidencePath }
         });
