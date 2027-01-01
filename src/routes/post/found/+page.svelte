@@ -2,6 +2,7 @@
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import { supabase } from '$lib/supabaseClient';
+  import { t } from '$lib/language.svelte';
   import Button from '$lib/components/Button.svelte';
   import Input from '$lib/components/Input.svelte';
   import LocationPicker from '$lib/components/LocationPicker.svelte';
@@ -45,7 +46,7 @@
     errorMessage = '';
 
     if (!userId) {
-      errorMessage = 'You must be logged in to post.';
+      errorMessage = t('loginRequired');
       loading = false;
       return;
     }
@@ -64,7 +65,7 @@
     const faceConsent = formData.get('face_processing_consent') === 'on';
     const lastSeenISO = parseIndianDate(lastSeenDate || '');
     if (!lastSeenISO) {
-      errorMessage = 'Enter the date in DD/MM/YYYY format.';
+      errorMessage = t('dateFormat');
       loading = false;
       return;
     }
@@ -75,7 +76,7 @@
     // Upload image if provided
     if (image && image.size > 0) {
       if (image.size > 10 * 1024 * 1024) {
-        errorMessage = 'Photographs must be 10 MB or smaller.';
+        errorMessage = t('uploadLimit');
         loading = false;
         return;
       }
@@ -153,8 +154,8 @@
 
 <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg border border-outline shadow-sm">
   <div class="mb-8 border-l-4 border-functional-green pl-4">
-    <h1 class="text-3xl font-bold text-charcoal">Report Found Person</h1>
-    <p class="text-gray-600 mt-2">Submit details to help reunite them with their family.</p>
+    <h1 class="text-3xl font-bold text-charcoal">{t('foundTitle')}</h1>
+    <p class="text-gray-600 mt-2">{t('foundHelp')}</p>
   </div>
 
   <form onsubmit={handleSubmit} class="space-y-6">
@@ -165,21 +166,21 @@
     {/if}
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <Input name="full_name" type="text" label="Full Name (if known, else 'Unknown')" required />
-      <Input name="age" type="number" label="Approximate Age" required />
-      <Input name="height" type="number" min="0" step="0.1" inputmode="decimal" label="Approximate Height (cm)" placeholder="e.g. 170" />
-      <Input name="weight" type="number" min="0" step="0.1" inputmode="decimal" label="Approximate Weight (kg)" placeholder="e.g. 65" />
+      <Input name="full_name" type="text" label={t('fullNameUnknown')} required />
+      <Input name="age" type="number" label={t('age')} required />
+      <Input name="height" type="number" min="0" step="0.1" inputmode="decimal" label={t('height')} placeholder="e.g. 170" />
+      <Input name="weight" type="number" min="0" step="0.1" inputmode="decimal" label={t('weight')} placeholder="e.g. 65" />
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <Input name="last_seen_date" type="text" inputmode="numeric" autocomplete="off" oninput={formatDateInput} placeholder="DD/MM/YYYY" label="Date Found (DD/MM/YYYY)" required />
-      <Input name="last_seen_location" type="text" label="Location Found" required />
+      <Input name="last_seen_date" type="text" inputmode="numeric" autocomplete="off" oninput={formatDateInput} placeholder="DD/MM/YYYY" label={t('dateFound')} required />
+      <Input name="last_seen_location" type="text" label={t('locationFound')} required />
     </div>
 
     <LocationPicker bind:latitude={locationLatitude} bind:longitude={locationLongitude} />
 
     <div class="flex flex-col gap-1.5 w-full">
-      <label for="description" class="text-sm font-medium text-charcoal">Description, Condition & Current Location</label>
+      <label for="description" class="text-sm font-medium text-charcoal">{t('foundDescription')}</label>
       <textarea 
         id="description" 
         name="description" 
@@ -190,7 +191,7 @@
     </div>
 
     <div class="flex flex-col gap-1.5 w-full">
-      <label for="image" class="text-sm font-medium text-charcoal">Photograph of the found person</label>
+      <label for="image" class="text-sm font-medium text-charcoal">{t('foundPhoto')}</label>
       <input 
         type="file" 
         id="image" 
@@ -202,7 +203,7 @@
     
     <label class="flex items-start gap-3 rounded-lg border border-outline bg-paper p-3 text-sm text-gray-700">
       <input type="checkbox" name="face_processing_consent" class="mt-1" />
-      <span>I am authorized to submit this image and consent to optional face-comparison processing to identify possible missing-person reports. I understand that any result is only a lead for human review.</span>
+      <span>{t('faceConsent')}</span>
     </label>
 
     {#if errorMessage}
@@ -212,7 +213,7 @@
     {/if}
 
     <Button type="submit" class="w-full !bg-functional-green hover:!opacity-90" disabled={loading || !userId}>
-      {loading ? 'Submitting Report...' : 'Submit Found Person Report'}
+      {loading ? t('submitting') : t('submitFound')}
     </Button>
   </form>
 </div>
