@@ -159,12 +159,12 @@ begin
         when abs(new.age-candidate.age) <= 8 then 65
         when abs(new.age-candidate.age) <= 12 then 40
         when abs(new.age-candidate.age) <= 16 then 15 else 0 end;
-      h := case when coalesce(new.height,'') !~ '^[0-9]+(\\.[0-9]+)?$' or coalesce(candidate.height,'') !~ '^[0-9]+(\\.[0-9]+)?$' then null
+      h := case when coalesce(new.height,'') !~ '^[0-9]+(\.[0-9]+)?$' or coalesce(candidate.height,'') !~ '^[0-9]+(\.[0-9]+)?$' then null
         when abs(new.height::numeric-candidate.height::numeric) <= 2 then 100
         when abs(new.height::numeric-candidate.height::numeric) <= 5 then 85
         when abs(new.height::numeric-candidate.height::numeric) <= 10 then 60
         when abs(new.height::numeric-candidate.height::numeric) <= 15 then 30 else 0 end;
-      w := case when coalesce(new.weight,'') !~ '^[0-9]+(\\.[0-9]+)?$' or coalesce(candidate.weight,'') !~ '^[0-9]+(\\.[0-9]+)?$' then null
+      w := case when coalesce(new.weight,'') !~ '^[0-9]+(\.[0-9]+)?$' or coalesce(candidate.weight,'') !~ '^[0-9]+(\.[0-9]+)?$' then null
         when abs(new.weight::numeric-candidate.weight::numeric) <= 3 then 100
         when abs(new.weight::numeric-candidate.weight::numeric) <= 7 then 85
         when abs(new.weight::numeric-candidate.weight::numeric) <= 15 then 60
@@ -189,12 +189,12 @@ begin
         when abs(new.age-candidate.age) <= 8 then 65
         when abs(new.age-candidate.age) <= 12 then 40
         when abs(new.age-candidate.age) <= 16 then 15 else 0 end;
-      h := case when coalesce(new.height,'') !~ '^[0-9]+(\\.[0-9]+)?$' or coalesce(candidate.height,'') !~ '^[0-9]+(\\.[0-9]+)?$' then null
+      h := case when coalesce(new.height,'') !~ '^[0-9]+(\.[0-9]+)?$' or coalesce(candidate.height,'') !~ '^[0-9]+(\.[0-9]+)?$' then null
         when abs(new.height::numeric-candidate.height::numeric) <= 2 then 100
         when abs(new.height::numeric-candidate.height::numeric) <= 5 then 85
         when abs(new.height::numeric-candidate.height::numeric) <= 10 then 60
         when abs(new.height::numeric-candidate.height::numeric) <= 15 then 30 else 0 end;
-      w := case when coalesce(new.weight,'') !~ '^[0-9]+(\\.[0-9]+)?$' or coalesce(candidate.weight,'') !~ '^[0-9]+(\\.[0-9]+)?$' then null
+      w := case when coalesce(new.weight,'') !~ '^[0-9]+(\.[0-9]+)?$' or coalesce(candidate.weight,'') !~ '^[0-9]+(\.[0-9]+)?$' then null
         when abs(new.weight::numeric-candidate.weight::numeric) <= 3 then 100
         when abs(new.weight::numeric-candidate.weight::numeric) <= 7 then 85
         when abs(new.weight::numeric-candidate.weight::numeric) <= 15 then 60
@@ -264,3 +264,79 @@ create trigger trace_match_after_post_update
 
 comment on table public.trace_possible_matches is
   'Automatically generated possible missing/found matches. Private to both reporters; details/photo sharing requires approval from both.';
+
+
+-- Return an uploader's own private photo path without exposing private paths in public post queries.
+create or replace function public.get_my_trace_photo_path(p_post_id uuid)
+returns text
+language sql
+security definer
+set search_path = public
+as $$
+  select private_evidence_path
+  from public.posts
+  where id = p_post_id and user_id = auth.uid()
+  limit 1;
+$$;
+
+revoke all on function public.get_my_trace_photo_path(uuid) from public, anon;
+grant execute on function public.get_my_trace_photo_path(uuid) to authenticated;
+
+-- Return the matched report's private data only after both reporters approve sharing.
+create or replace function public.get_trace_shared_match_details(p_match_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  m public.trace_possible_matches;
+  missing_data jsonb;
+  found_data jsonb;
+begin
+  select * into m
+  from public.trace_possible_matches
+  where id = p_match_id
+    and (missing_reporter_id = auth.uid() or found_reporter_id = auth.uid())
+    and missing_share_approved
+    and found_share_approved
+    and not rejected;
+
+  if not found then
+    raise exception 'Both reporters must approve sharing before details are available';
+  end if;
+
+  select jsonb_build_object(
+    'id', id, 'full_name', full_name, 'age', age, 'height', height, 'weight', weight,
+    'last_seen_date', last_seen_date, 'last_seen_location', last_seen_location,
+    'description', description, 'private_evidence_path', private_evidence_path
+  ) into missing_data from public.posts where id = m.missing_post_id;
+
+  select jsonb_build_object(
+    'id', id, 'full_name', full_name, 'age', age, 'height', height, 'weight', weight,
+    'last_seen_date', last_seen_date, 'last_seen_location', last_seen_location,
+    'description', description, 'private_evidence_path', private_evidence_path
+  ) into found_data from public.posts where id = m.found_post_id;
+
+  return jsonb_build_object('missing', missing_data, 'found', found_data);
+end;
+$$;
+
+revoke all on function public.get_trace_shared_match_details(uuid) from public, anon;
+grant execute on function public.get_trace_shared_match_details(uuid) to authenticated;
+
+-- Publish match inserts so a reporter with an open dashboard receives the alert immediately.
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'trace_possible_matches'
+  ) then
+    alter publication supabase_realtime add table public.trace_possible_matches;
+  end if;
+exception when undefined_object then
+  raise notice 'supabase_realtime publication is unavailable; dashboard refresh still retrieves matches.';
+end;
+$$;
