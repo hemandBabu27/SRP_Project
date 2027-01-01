@@ -113,7 +113,7 @@
         <div><label class="block text-sm font-medium mb-1" for="age">{t('ageLabel')}</label><input id="age" type="number" min="0" bind:value={age} required class="w-full rounded-md border border-outline p-3" /></div>
         <div><label class="block text-sm font-medium mb-1" for="height">{t('height')}</label><input id="height" bind:value={height} class="w-full rounded-md border border-outline p-3" /></div>
         <div><label class="block text-sm font-medium mb-1" for="weight">{t('weight')}</label><input id="weight" bind:value={weight} class="w-full rounded-md border border-outline p-3" /></div>
-        <div><label class="block text-sm font-medium mb-1" for="date">Date (DD/MM/YYYY)</label><input id="date" value={date} oninput={formatDate} inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" required class="w-full rounded-md border border-outline p-3" /></div>
+        <div><label class="block text-sm font-medium mb-1" for="date">{t('date')} (DD/MM/YYYY)</label><input id="date" value={date} oninput={formatDate} inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" required class="w-full rounded-md border border-outline p-3" /></div>
       </div>
       <div><label class="block text-sm font-medium mb-1" for="location">{t('location')}</label><input id="location" bind:value={location} required class="w-full rounded-md border border-outline p-3" /></div>
       <div><label class="block text-sm font-medium mb-1" for="description">{t('description')}</label><textarea id="description" bind:value={description} rows="5" required class="w-full rounded-md border border-outline p-3"></textarea></div>
