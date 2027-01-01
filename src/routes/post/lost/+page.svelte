@@ -63,12 +63,6 @@
     const weight = formData.get('weight')?.toString();
     const lastSeenDate = formData.get('last_seen_date')?.toString();
     const lastSeenLocation = formData.get('last_seen_location')?.toString() ?? '';
-    const locationParts = lastSeenLocation.split(',').map(part => part.trim()).filter(Boolean);
-    const knownStates = new Set(['andhra pradesh','arunachal pradesh','assam','bihar','chhattisgarh','goa','gujarat','haryana','himachal pradesh','jharkhand','karnataka','kerala','madhya pradesh','maharashtra','manipur','meghalaya','mizoram','nagaland','odisha','punjab','rajasthan','sikkim','tamil nadu','telangana','tripura','uttar pradesh','uttarakhand','west bengal','andaman and nicobar islands','chandigarh','dadra and nagar haveli and daman and diu','delhi','jammu and kashmir','ladakh','lakshadweep','puducherry']);
-    const lastPart = locationParts[locationParts.length - 1] ?? '';
-    const lastPartIsState = knownStates.has(lastPart.toLowerCase());
-    const district = locationParts.length >= 3 ? locationParts[locationParts.length - 2] : locationParts.length === 2 && lastPartIsState ? locationParts[0] : locationParts.length >= 1 && lastPart.split(/\s+/).length <= 3 && !/\d/.test(lastPart) ? lastPart : null;
-    const state = locationParts.length >= 3 || (locationParts.length === 2 && lastPartIsState) ? lastPart : null;
     const description = formData.get('description')?.toString();
     const image = formData.get('image') as File | null;
     const faceConsent = formData.get('face_processing_consent') === 'on';
@@ -132,8 +126,6 @@
       weight,
       last_seen_date: lastSeenISO,
       last_seen_location: lastSeenLocation,
-      district,
-      state,
       location_latitude: locationLatitude,
       location_longitude: locationLongitude,
       description,
