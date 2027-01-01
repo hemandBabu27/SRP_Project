@@ -1,101 +1,57 @@
 <script lang="ts">
-  import { MapPin, Calendar } from '@lucide/svelte';
-  import { t, languageState } from '$lib/language.svelte';
+  import { MapPin } from '@lucide/svelte';
+  import { t } from '$lib/language.svelte';
 
-  interface Props {
-    post: {
-      id: string;
-      post_type: 'MISSING' | 'FOUND';
-      full_name: string;
-      age: number;
-      height: string;
-      weight: string;
-      last_seen_date: string;
-      last_seen_location: string;
-      description: string;
-      status: 'ACTIVE' | 'RESOLVED';
-    };
+  interface CommunityPost {
+    id: string;
+    post_type: 'MISSING' | 'FOUND';
+    full_name: string;
+    age: number | null;
+    height: string | null;
+    weight: string | null;
+    last_seen_location: string | null;
+    district?: string | null;
+    state?: string | null;
+    status: 'ACTIVE' | 'RESOLVED';
   }
+  let { post }: { post: CommunityPost } = $props();
 
-  let { post }: Props = $props();
-
-  let isMissing = $derived(post.post_type === 'MISSING');
-  let isResolved = $derived(post.status === 'RESOLVED');
-  
-  let statusColor = $derived(isResolved 
-    ? 'bg-functional-green text-white' 
-    : (isMissing ? 'bg-functional-amber text-white' : 'bg-charcoal text-white'));
-    
-  let statusLabel = $derived(isResolved 
-    ? t('resolved') 
-    : (isMissing ? t('activeSearch') : t('foundPerson')));
-
-    const formatMeasurement = (value: string | null | undefined, unit: 'cm' | 'kg') => {
-    if (!value?.trim()) return 'Unknown';
+  const formatMeasurement = (value: string | null | undefined, unit: 'cm' | 'kg') => {
+    if (!value?.trim()) return '—';
     const raw = value.trim();
     const numeric = Number(raw);
     if (Number.isFinite(numeric)) return `${Number(numeric.toFixed(1))} ${unit}`;
-
-    const clean = raw.replace(/,/g, '');
-    if (unit === 'kg') {
-      const pounds = /^(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)$/i.exec(clean);
-      if (pounds) return `${(Number(pounds[1]) * 0.45359237).toFixed(1)} kg`;
-    } else {
-      const feetInches = /^(\d+(?:\.\d+)?)\s*(?:'|ft|feet)\s*(\d+(?:\.\d+)?)?\s*(?:"|in|inches?)?$/i.exec(clean);
-      const inches = /^(\d+(?:\.\d+)?)\s*(?:"|in|inches?)$/i.exec(clean);
-      if (feetInches) {
-        const totalInches = Number(feetInches[1]) * 12 + Number(feetInches[2] || 0);
-        return `${(totalInches * 2.54).toFixed(1)} cm`;
-      }
-      if (inches) return `${(Number(inches[1]) * 2.54).toFixed(1)} cm`;
-    }
     return raw;
   };
 
-  let formattedDate = $derived(new Date(post.last_seen_date).toLocaleDateString(({en:'en-IN',ml:'ml-IN',hi:'hi-IN',ta:'ta-IN',kn:'kn-IN',te:'te-IN'} as const)[languageState.value], {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric'
-  }));
+  const approximateLocation = $derived.by(() => {
+    const district = post.district?.trim();
+    const state = post.state?.trim();
+    if (district && state) return `${district}, ${state}`;
+    if (district || state) return district || state || '—';
+    const parts = (post.last_seen_location ?? '').split(',').map(part => part.trim()).filter(Boolean);
+    if (parts.length > 1) return parts[parts.length - 1];
+    const single = parts[0] ?? '';
+    return single && single.length <= 28 && single.split(/\s+/).length <= 3 && !/\d/.test(single) ? single : '—';
+  });
+  let statusLabel = $derived(post.status === 'RESOLVED' ? t('resolved') : post.post_type === 'MISSING' ? t('activeSearch') : t('foundPerson'));
 </script>
 
-<div class="bg-white rounded-lg border border-outline overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-shadow">
-  <!-- Content Section -->
-  <div class="p-6 flex flex-col flex-grow">
-    <div class="flex justify-between items-start mb-4">
-      <div>
-        <h3 class="text-2xl font-bold text-charcoal">{post.full_name}</h3>
-        <p class="text-sm text-gray-600 mt-1">{t('ageLabel')}: {post.age} • {t('heightLabel')}: {formatMeasurement(post.height, 'cm')} • {t('weightLabel')}: {formatMeasurement(post.weight, 'kg')}</p>
-      </div>
-      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium uppercase tracking-wider {statusColor}">
-        {statusLabel}
-      </span>
+<article class="rounded-xl border border-outline bg-white p-5 shadow-sm">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <h3 class="break-words text-xl font-semibold text-charcoal">{post.full_name || 'Unknown'}</h3>
+      <p class="mt-1 text-xs font-semibold uppercase tracking-wide text-gray-500">{post.post_type === 'MISSING' ? t('missing') : t('found')}</p>
     </div>
-
-    <div class="space-y-3 mb-6 flex-grow">
-      <div class="flex items-start text-charcoal">
-        <Calendar class="w-5 h-5 mr-3 mt-0.5 text-gray-500 shrink-0" />
-        <div>
-          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{post.post_type === 'MISSING' ? t('dateMissing') : t('dateFound')}</p>
-          <p class="text-sm">{formattedDate}</p>
-        </div>
-      </div>
-      <div class="flex items-start text-charcoal">
-        <MapPin class="w-5 h-5 mr-3 mt-0.5 text-gray-500 shrink-0" />
-        <div>
-          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{post.post_type === 'MISSING' ? t('locationMissing') : t('locationFound')}</p>
-          <p class="text-sm">{post.last_seen_location}</p>
-        </div>
-      </div>
-    </div>
-    
-    <div class="border-t border-outline pt-4">
-      <p class="text-sm text-charcoal leading-relaxed line-clamp-3">
-        {post.description}
-      </p>
-      <a href={`/post/${post.id}`} class="text-sm font-semibold text-charcoal hover:underline mt-2 inline-block">
-        {t('viewCase')} &rarr;
-      </a>
-    </div>
+    <span class="rounded-full border border-outline px-3 py-1 text-xs font-semibold text-gray-600">{statusLabel}</span>
   </div>
-</div>
+  <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
+    <div><dt class="text-xs text-gray-500">{t('ageLabel')}</dt><dd class="mt-1 font-medium text-charcoal">{post.age ?? '—'}</dd></div>
+    <div><dt class="text-xs text-gray-500">{t('heightLabel')}</dt><dd class="mt-1 font-medium text-charcoal">{formatMeasurement(post.height, 'cm')}</dd></div>
+    <div><dt class="text-xs text-gray-500">{t('weightLabel')}</dt><dd class="mt-1 font-medium text-charcoal">{formatMeasurement(post.weight, 'kg')}</dd></div>
+    <div class="col-span-2 sm:col-span-1">
+      <dt class="text-xs text-gray-500">{t('approxLocation')}</dt>
+      <dd class="mt-1 flex items-start gap-1 font-medium text-charcoal"><MapPin class="mt-0.5 h-4 w-4 shrink-0 text-gray-500" />{approximateLocation}</dd>
+    </div>
+  </dl>
+</article>
