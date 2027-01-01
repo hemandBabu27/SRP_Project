@@ -8,6 +8,7 @@
   let draft = $state('');
   let loading = $state(true);
   let sending = $state(false);
+  let refreshing = $state(false);
   let error = $state('');
 
   async function callChat(body: Record<string, unknown>) {
@@ -18,9 +19,17 @@
   }
 
   async function refresh() {
-    if (!chatId) return;
-    const data = await callChat({ action: 'list', chatId });
-    messages = data.messages ?? [];
+    if (!chatId || refreshing) return;
+    refreshing = true;
+    error = '';
+    try {
+      const data = await callChat({ action: 'list', chatId });
+      messages = data.messages ?? [];
+    } catch (e) {
+      error = e instanceof Error ? `Could not refresh messages: ${e.message}` : 'Could not refresh messages. Please try again.';
+    } finally {
+      refreshing = false;
+    }
   }
 
   onMount(async () => {
@@ -63,7 +72,7 @@
 
 <div class="mx-auto max-w-3xl overflow-hidden rounded-lg border border-outline bg-white shadow-sm">
   <div class="flex items-center justify-between border-b border-outline px-4 py-3">
-    <h1 class="text-lg font-semibold text-charcoal">Secure chat</h1>
+    <div><h1 class="text-lg font-semibold text-charcoal">TRACE Connect</h1><p class="mt-0.5 text-xs text-gray-500">Private conversation for a possible missing/found report match.</p></div>
     <span class="text-xs text-gray-500">AES-256-GCM · HTTPS</span>
   </div>
   {#if loading}
@@ -90,7 +99,7 @@
     </form>
     {#if error}<p class="px-4 pb-4 text-sm text-red-700">{error}</p>{/if}
     <div class="flex justify-end border-t border-outline px-4 py-3">
-      <button class="text-sm font-semibold text-charcoal underline" onclick={refresh}>Refresh messages</button>
+      <button type="button" disabled={refreshing} class="inline-flex items-center justify-center rounded-md border border-outline px-3 py-2 text-sm font-semibold text-charcoal hover:bg-paper disabled:cursor-wait disabled:opacity-50" onclick={refresh}>{refreshing ? 'Refreshing…' : 'Refresh messages'}</button>
     </div>
   {/if}
 </div>
