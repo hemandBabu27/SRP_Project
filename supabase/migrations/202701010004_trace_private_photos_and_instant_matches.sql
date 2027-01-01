@@ -86,7 +86,7 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $$
   select exists (
     select 1 from public.posts p
     where p.private_evidence_path = p_object_name and p.user_id = auth.uid()
@@ -100,7 +100,7 @@ as $
       and not pm.rejected
       and (pm.missing_reporter_id = auth.uid() or pm.found_reporter_id = auth.uid())
   );
-$;
+$$;
 revoke all on function public.can_view_trace_photo(text) from public, anon;
 grant execute on function public.can_view_trace_photo(text) to authenticated;
 
