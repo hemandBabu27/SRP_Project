@@ -147,7 +147,7 @@
                 <div class="flex justify-between items-start mb-4">
                   <div>
                     <h3 class="text-xl font-bold text-charcoal">{post.full_name}</h3>
-                    <p class="text-sm text-gray-500">{t('reportedMissing')} • {t('status')}: {post.status}</p>
+                    <p class="text-sm text-gray-500">{t('reportedMissing')} • {t('status')}: {post.status === 'ACTIVE' ? t('active') : t('resolved')}</p>
                   </div>
                 </div>
                 
