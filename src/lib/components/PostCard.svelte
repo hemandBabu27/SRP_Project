@@ -9,8 +9,7 @@
     age: number | null;
     height: string | null;
     weight: string | null;
-    district?: string | null;
-    state?: string | null;
+    approx_location: string;
     status: 'ACTIVE' | 'RESOLVED';
   }
   let { post }: { post: CommunityPost } = $props();
@@ -24,11 +23,7 @@
   };
 
   const approximateLocation = $derived.by(() => {
-    const district = post.district?.trim();
-    const state = post.state?.trim();
-    if (district && state) return `${district}, ${state}`;
-    if (district || state) return district || state || '—';
-    return '—';
+    return post.approx_location || '—';
   });
   let statusLabel = $derived(post.status === 'RESOLVED' ? t('resolved') : post.post_type === 'MISSING' ? t('activeSearch') : t('foundPerson'));
 </script>
