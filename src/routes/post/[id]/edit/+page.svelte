@@ -106,17 +106,17 @@
   {:else if post}
     <form onsubmit={save} class="space-y-4">
       <div>
-        <label class="block text-sm font-medium mb-1" for="full-name"{t('fullName')}</label>
+        <label class="block text-sm font-medium mb-1" for="full-name">{t('fullName')}</label>
         <input id="full-name" bind:value={fullName} required class="w-full rounded-md border border-outline p-3" />
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div><label class="block text-sm font-medium mb-1" for="age"{t('ageLabel')}</label><input id="age" type="number" min="0" bind:value={age} required class="w-full rounded-md border border-outline p-3" /></div>
-        <div><label class="block text-sm font-medium mb-1" for="height"{t('height')}</label><input id="height" bind:value={height} class="w-full rounded-md border border-outline p-3" /></div>
-        <div><label class="block text-sm font-medium mb-1" for="weight"{t('weight')}</label><input id="weight" bind:value={weight} class="w-full rounded-md border border-outline p-3" /></div>
+        <div><label class="block text-sm font-medium mb-1" for="age">{t('ageLabel')}</label><input id="age" type="number" min="0" bind:value={age} required class="w-full rounded-md border border-outline p-3" /></div>
+        <div><label class="block text-sm font-medium mb-1" for="height">{t('height')}</label><input id="height" bind:value={height} class="w-full rounded-md border border-outline p-3" /></div>
+        <div><label class="block text-sm font-medium mb-1" for="weight">{t('weight')}</label><input id="weight" bind:value={weight} class="w-full rounded-md border border-outline p-3" /></div>
         <div><label class="block text-sm font-medium mb-1" for="date">Date (DD/MM/YYYY)</label><input id="date" value={date} oninput={formatDate} inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" required class="w-full rounded-md border border-outline p-3" /></div>
       </div>
-      <div><label class="block text-sm font-medium mb-1" for="location"{t('location')}</label><input id="location" bind:value={location} required class="w-full rounded-md border border-outline p-3" /></div>
-      <div><label class="block text-sm font-medium mb-1" for="description"{t('description')}</label><textarea id="description" bind:value={description} rows="5" required class="w-full rounded-md border border-outline p-3"></textarea></div>
+      <div><label class="block text-sm font-medium mb-1" for="location">{t('location')}</label><input id="location" bind:value={location} required class="w-full rounded-md border border-outline p-3" /></div>
+      <div><label class="block text-sm font-medium mb-1" for="description">{t('description')}</label><textarea id="description" bind:value={description} rows="5" required class="w-full rounded-md border border-outline p-3"></textarea></div>
       {#if errorMessage}<div class="bg-red-50 text-red-800 rounded p-3 text-sm">{errorMessage}</div>{/if}
       <div class="flex gap-3">
         <button type="submit" disabled={saving} class="rounded-md bg-charcoal text-white px-5 py-2.5 font-medium disabled:opacity-50">{saving ? t('saving') : t('saveChanges')}</button>
