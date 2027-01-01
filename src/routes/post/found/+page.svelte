@@ -67,7 +67,7 @@
     const lastSeenDate = formData.get('last_seen_date')?.toString();
     const lastSeenLocation = formData.get('last_seen_location')?.toString() ?? '';
     const locationParts = lastSeenLocation.split(',').map(part => part.trim()).filter(Boolean);
-    const district = locationParts.length >= 3 ? locationParts[locationParts.length - 2] : locationParts.length >= 1 && locationParts[locationParts.length - 1].split(/\\s+/).length <= 3 ? locationParts[locationParts.length - 1] : null;
+    const district = locationParts.length >= 3 ? locationParts[locationParts.length - 2] : locationParts.length >= 1 && locationParts[locationParts.length - 1].split(/\s+/).length <= 3 ? locationParts[locationParts.length - 1] : null;
     const state = locationParts.length >= 3 ? locationParts[locationParts.length - 1] : null;
     const description = formData.get('description')?.toString();
     const image = formData.get('image') as File | null;
