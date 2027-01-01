@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { supabase } from '$lib/supabaseClient';
+  import { t } from '$lib/language.svelte';
 
   type CaseRow = {
     id: string;
@@ -23,7 +24,7 @@
   onMount(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      errorMessage = 'Sign in with an authorized reviewer account.';
+      errorMessage = t('signInReviewer');
       loading = false;
       return;
     }
@@ -73,34 +74,34 @@
 
 <div class="max-w-3xl mx-auto space-y-6">
   <div class="border-b border-outline pb-4">
-    <h1 class="text-3xl font-bold text-charcoal">Authorized Case Review</h1>
+    <h1 class="text-3xl font-bold text-charcoal">{t('reviewTitle')}</h1>
     <p class="text-gray-600 mt-2">Compare one missing report with one found report using private, consented photographs and report details.</p>
   </div>
 
   {#if loading}
-    <p class="text-gray-500 py-8 text-center">Loading active cases...</p>
+    <p class="text-gray-500 py-8 text-center">{t('loadActive')}</p>
   {:else}
     <div class="rounded-lg border border-outline bg-white p-5 space-y-5">
       <div>
-        <label for="missing-case" class="block text-sm font-medium mb-2">Missing-person report</label>
+        <label for="missing-case" class="block text-sm font-medium mb-2">{t('missingReport')}</label>
         <select id="missing-case" bind:value={missingPostId} class="w-full rounded-md border border-outline p-3 bg-white text-charcoal">
-          <option value="">Select a missing report</option>
+          <option value="">{t('selectMissing')}</option>
           {#each missingCases as item}
             <option value={item.id}>{item.full_name} · Age {item.age ?? 'unknown'} · {new Date(item.last_seen_date).toLocaleDateString()}</option>
           {/each}
         </select>
       </div>
       <div>
-        <label for="found-case" class="block text-sm font-medium mb-2">Found-person report</label>
+        <label for="found-case" class="block text-sm font-medium mb-2">{t('foundReport')}</label>
         <select id="found-case" bind:value={foundPostId} class="w-full rounded-md border border-outline p-3 bg-white text-charcoal">
-          <option value="">Select a found report</option>
+          <option value="">{t('selectFound')}</option>
           {#each foundCases as item}
             <option value={item.id}>{item.full_name} · Age {item.age ?? 'unknown'} · {new Date(item.last_seen_date).toLocaleDateString()}</option>
           {/each}
         </select>
       </div>
       <button class="w-full rounded-md bg-charcoal text-white px-4 py-3 font-semibold disabled:opacity-50" onclick={compareSelectedCases} disabled={comparing || !missingPostId || !foundPostId}>
-        {comparing ? 'Comparing private images...' : 'Run hybrid comparison'}
+        {comparing ? t('comparing') : t('compare')}
       </button>
       <p class="text-xs text-gray-500">The server verifies reviewer authorization, active status, consent and private evidence. The selected cases' public details are not used to bypass those checks.</p>
     </div>
