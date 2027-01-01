@@ -2,8 +2,11 @@
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.svg';
 	import Navbar from '$lib/components/Navbar.svelte';
+  import { onMount } from 'svelte';
+  import { initializeLanguage } from '$lib/language.svelte';
 
 	let { children } = $props();
+  onMount(() => initializeLanguage());
 </script>
 
 <svelte:head>
