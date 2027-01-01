@@ -73,6 +73,7 @@
       {/each}
     </div>
     <aside class="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5"><div class="flex items-start gap-3"><span class="text-2xl">🔐</span><div><h3 class="font-bold text-amber-950">{t('safetyNote')}</h3><p class="mt-1 text-sm leading-6 text-amber-900">{t('safetyD')}</p></div></div></aside>
+    <footer class="mt-5 rounded-2xl border border-outline bg-white p-5 text-sm leading-6 text-gray-600"><strong class="text-charcoal">TRACE</strong> {t('disclaimer')} {t('emergency')}</footer>
   </div>
 </section>
 <style>
