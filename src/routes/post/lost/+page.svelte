@@ -84,7 +84,7 @@
         .from('images')
         .upload(filePath, image);
       if (uploadError) {
-        errorMessage = 'Failed to upload image: ' + uploadError.message;
+        errorMessage = t('uploadFailed') + uploadError.message;
         loading = false;
         return;
       }
@@ -98,7 +98,7 @@
           .from('case-evidence')
           .upload(privateEvidencePath, image, { upsert: false });
         if (evidenceError) {
-          errorMessage = 'Private evidence upload failed: ' + evidenceError.message;
+          errorMessage = t('privateUploadFailed') + evidenceError.message;
           loading = false;
           return;
         }
@@ -141,7 +141,7 @@
   <form onsubmit={handleSubmit} class="space-y-6">
     {#if !userId}
       <div class="text-functional-amber text-sm font-medium p-3 bg-red-50 rounded-md">
-        You must be logged in to submit a report.
+        {t('loginToSubmit')}
       </div>
     {/if}
 
