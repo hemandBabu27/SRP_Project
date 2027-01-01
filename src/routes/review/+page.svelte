@@ -75,7 +75,7 @@
 <div class="max-w-3xl mx-auto space-y-6">
   <div class="border-b border-outline pb-4">
     <h1 class="text-3xl font-bold text-charcoal">{t('reviewTitle')}</h1>
-    <p class="text-gray-600 mt-2">Compare one missing report with one found report using private, consented photographs and report details.</p>
+    <p class="text-gray-600 mt-2">{t('reviewHelp')}</p>
   </div>
 
   {#if loading}
@@ -114,11 +114,11 @@
   {#if result?.review}
     <div class="rounded-lg border border-outline bg-white p-5 space-y-3">
       <h2 class="text-xl font-bold text-charcoal">Hybrid review result</h2>
-      <p><strong>Review priority:</strong> {result.review.hybrid_review_priority.replaceAll('_', ' ')}</p>
-      <p><strong>Face similarity:</strong> {result.review.cosine_similarity}</p>
-      <p><strong>Face screening threshold:</strong> {result.review.review_threshold}</p>
-      <p><strong>Details compatibility points:</strong> {result.review.details_score}/100</p>
-      <div class="rounded-md bg-amber-50 text-amber-900 p-3 text-sm">{result.disclaimer}</div>
+      <p><strong>{t('reviewPriority')}:</strong> {result.review.hybrid_review_priority.replaceAll('_', ' ')}</p>
+      <p><strong>{t('faceSimilarity')}:</strong> {result.review.cosine_similarity}</p>
+      <p><strong>{t('faceThreshold')}:</strong> {result.review.review_threshold}</p>
+      <p><strong>{t('detailsPoints')}:</strong> {result.review.details_score}/100</p>
+      <div class="rounded-md bg-amber-50 text-amber-900 p-3 text-sm">{t('pendingReview')}</div>
       <p class="text-xs text-gray-500">Review record: {result.review.id}. This page records a pending review lead; it does not confirm identity or replace an authorized human investigation.</p>
     </div>
   {/if}
