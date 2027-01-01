@@ -1,9 +1,19 @@
 <script lang="ts">
 	import { MapPin, Calendar, Clock, Phone } from '@lucide/svelte';
+  import { onMount } from 'svelte';
+  import { supabase } from '$lib/supabaseClient';
   import { t, languageState } from '$lib/language.svelte';
 
 	let { data } = $props();
 	let post = $derived(data.post);
+  let ownPhotoUrl = $state('');
+
+  onMount(async () => {
+    const { data: path } = await supabase.rpc('get_my_trace_photo_path', { p_post_id: post.id });
+    if (!path) return;
+    const { data: signed } = await supabase.storage.from('case-evidence').createSignedUrl(path, 900);
+    ownPhotoUrl = signed?.signedUrl ?? '';
+  });
 
 	let isMissing = $derived(post.post_type === 'MISSING');
 	let isResolved = $derived(post.status === 'RESOLVED');
@@ -56,6 +66,7 @@
 	<div class="md:flex">
 		<div class="p-8 w-full flex flex-col">
 			<h1 class="text-4xl font-bold text-charcoal mb-6">{post.full_name}</h1>
+      {#if ownPhotoUrl}<img src={ownPhotoUrl} alt="Your uploaded case photo" class="mb-6 max-h-80 rounded-md object-contain" />{/if}
 
 			<div class="space-y-4 mb-8">
 				<div class="flex items-center text-charcoal">
