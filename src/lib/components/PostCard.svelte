@@ -1,5 +1,6 @@
 <script lang="ts">
   import { MapPin, Calendar } from '@lucide/svelte';
+  import { t, languageState } from '$lib/language.svelte';
 
   interface Props {
     post: {
@@ -13,7 +14,7 @@
       last_seen_location: string;
       description: string;
       image_url?: string;
-      status: 'ACTIVE' | 'RESOLVED';
+      status: 'ACTIVE' | t('resolved');
     };
   }
 
@@ -28,7 +29,7 @@
     
   let statusLabel = $derived(isResolved 
     ? 'RESOLVED' 
-    : (isMissing ? 'ACTIVE SEARCH' : 'FOUND PERSON'));
+    : (isMissing ? t('activeSearch') : t('foundPerson')));
 
     const formatMeasurement = (value: string | null | undefined, unit: 'cm' | 'kg') => {
     if (!value?.trim()) return 'Unknown';
@@ -52,7 +53,7 @@
     return raw;
   };
 
-  let formattedDate = $derived(new Date(post.last_seen_date).toLocaleDateString('en-IN', {
+  let formattedDate = $derived(new Date(post.last_seen_date).toLocaleDateString(({en:'en-IN',ml:'ml-IN',hi:'hi-IN',ta:'ta-IN',kn:'kn-IN',te:'te-IN'} as const)[languageState.value], {
     year: 'numeric',
     month: 'short',
     day: 'numeric'
@@ -66,7 +67,7 @@
       <img src={post.image_url} alt={post.full_name} class="w-full h-full object-cover" />
     {:else}
       <div class="w-full h-full flex items-center justify-center text-outline">
-        <span class="text-sm">No image available</span>
+        <span class="text-sm">{t('noImage')}</span>
       </div>
     {/if}
     <!-- Status Badge overlay for mobile or small screens, though we'll put it in content area -->
@@ -77,7 +78,7 @@
     <div class="flex justify-between items-start mb-4">
       <div>
         <h3 class="text-2xl font-bold text-charcoal">{post.full_name}</h3>
-        <p class="text-sm text-gray-600 mt-1">Age: {post.age} • Height: {formatMeasurement(post.height, 'cm')} • Weight: {formatMeasurement(post.weight, 'kg')}</p>
+        <p class="text-sm text-gray-600 mt-1">{t('ageLabel')}: {post.age} • {t('heightLabel')}: {formatMeasurement(post.height, 'cm')} • {t('weightLabel')}: {formatMeasurement(post.weight, 'kg')}</p>
       </div>
       <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium uppercase tracking-wider {statusColor}">
         {statusLabel}
@@ -88,14 +89,14 @@
       <div class="flex items-start text-charcoal">
         <Calendar class="w-5 h-5 mr-3 mt-0.5 text-gray-500 shrink-0" />
         <div>
-          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Last Seen Date</p>
+          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t('dateMissing')}</p>
           <p class="text-sm">{formattedDate}</p>
         </div>
       </div>
       <div class="flex items-start text-charcoal">
         <MapPin class="w-5 h-5 mr-3 mt-0.5 text-gray-500 shrink-0" />
         <div>
-          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Last Seen Location</p>
+          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t('locationMissing')}</p>
           <p class="text-sm">{post.last_seen_location}</p>
         </div>
       </div>
