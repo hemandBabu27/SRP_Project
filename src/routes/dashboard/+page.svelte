@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { supabase } from '$lib/supabaseClient';
   import Button from '$lib/components/Button.svelte';
-  import { findMatchesForMissing, type Post, type MatchResult } from '$lib/matchFinder';
+  import { findMatchesForMissing, MIN_MATCH_SCORE, type Post, type MatchResult } from '$lib/matchFinder';
   import { AlertCircle } from '@lucide/svelte';
   import { t } from '$lib/language.svelte';
 
@@ -40,7 +40,7 @@
           post: missingPost,
           score: findMatchesForMissing(missingPost, [foundPost])[0]?.score ?? 0
         }))
-        .filter(match => match.score >= 2)
+        .filter(match => match.score >= MIN_MATCH_SCORE)
         .sort((a, b) => b.score - a.score);
       map.set(foundPost.id, matches);
     }
