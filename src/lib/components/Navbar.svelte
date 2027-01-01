@@ -14,7 +14,7 @@
 
 <nav class="sticky top-0 z-50 border-b border-outline bg-white/95 backdrop-blur">
   <div class="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-    <a href="/" class="flex min-w-0 flex-col justify-center" aria-label="TRACE">
+    <a href="/about" class="flex min-w-0 flex-col justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-india-green" aria-label="About TRACE" title="About TRACE">
       <span class="block text-xl font-extrabold tracking-tight text-charcoal">TRACE</span>
       <span class="text-[10px] font-semibold tracking-[0.02em] text-gray-500">{t('tagline')}</span>
     </a>
