@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { MapPin } from '@lucide/svelte';
+  import { MapPin, Radar } from '@lucide/svelte';
   import { t } from '$lib/language.svelte';
 
   interface CommunityPost {
@@ -25,16 +25,16 @@
   const approximateLocation = $derived.by(() => {
     return post.approx_location || '—';
   });
-  let statusLabel = $derived(post.status === 'RESOLVED' ? t('resolved') : post.post_type === 'MISSING' ? t('activeSearch') : t('foundPerson'));
+  let statusLabel = $derived(post.status === 'RESOLVED' ? t('resolved') : t('activeSearch'));
 </script>
 
 <article class="rounded-xl border border-outline bg-white p-5 shadow-sm">
   <div class="flex flex-wrap items-start justify-between gap-3">
     <div class="min-w-0">
       <h3 class="break-words text-xl font-semibold text-charcoal">{post.full_name || 'Unknown'}</h3>
-      <p class="mt-1 text-xs font-semibold uppercase tracking-wide text-gray-500">{post.post_type === 'MISSING' ? t('missing') : t('found')}</p>
+      
     </div>
-    <span class="rounded-full border border-outline px-3 py-1 text-xs font-semibold text-gray-600">{statusLabel}</span>
+    {#if post.status === 'ACTIVE'}<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white"><Radar class="h-3.5 w-3.5" />{statusLabel}</span>{:else}<span class="rounded-full border border-outline px-3 py-1 text-xs font-semibold text-gray-600">{statusLabel}</span>{/if}
   </div>
   <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm sm:grid-cols-4">
     <div><dt class="text-xs text-gray-500">{t('ageLabel')}</dt><dd class="mt-1 font-medium text-charcoal">{post.age ?? '—'}</dd></div>
