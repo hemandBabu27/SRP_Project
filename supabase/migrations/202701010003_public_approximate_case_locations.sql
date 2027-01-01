@@ -10,7 +10,7 @@ alter table public.posts
 with parsed as (
   select
     id,
-    regexp_split_to_array(trim(coalesce(last_seen_location, '')), '\\s*,\\s*') as parts
+    regexp_split_to_array(trim(coalesce(last_seen_location, '')), '\s*,\s*') as parts
   from public.posts
   where coalesce(trim(district), '') = ''
      or coalesce(trim(state), '') = ''
