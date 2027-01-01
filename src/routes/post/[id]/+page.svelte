@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { MapPin, Calendar, Clock, Phone, AlertCircle } from '@lucide/svelte';
+  import { t, languageState } from '$lib/language.svelte';
 
 	let { data } = $props();
 	let post = $derived(data.post);
@@ -16,7 +17,7 @@
 	);
 
 	let statusLabel = $derived(
-		isResolved ? 'RESOLVED' : isMissing ? 'ACTIVE SEARCH' : 'FOUND PERSON'
+		isResolved ? t('resolved') : isMissing ? t('activeSearch') : t('foundPerson')
 	);
 
 	  const formatMeasurement = (value: string | null | undefined, unit: 'cm' | 'kg') => {
@@ -42,7 +43,7 @@
   };
 
 	let formattedDate = $derived(
-		new Date(post.last_seen_date).toLocaleDateString('en-IN', {
+		new Date(post.last_seen_date).toLocaleDateString(({en:'en-IN',ml:'ml-IN',hi:'hi-IN',ta:'ta-IN',kn:'kn-IN',te:'te-IN'} as const)[languageState.value], {
 			weekday: 'long',
 			year: 'numeric',
 			month: 'long',
@@ -59,7 +60,7 @@
 			{:else}
 				<div class="w-full h-full flex flex-col items-center justify-center text-outline">
 					<AlertCircle class="w-12 h-12 mb-2 opacity-50" />
-					<span class="text-sm font-medium">No Image Available</span>
+					<span class="text-sm font-medium">{t('noImage')}</span>
 				</div>
 			{/if}
 			<div class="absolute top-4 left-4">
@@ -76,15 +77,15 @@
 
 			<div class="space-y-4 mb-8">
 				<div class="flex items-center text-charcoal">
-					<span class="font-bold w-24">Age:</span>
+					<span class="font-bold w-24"{t('ageLabel')}:</span>
 					<span>{post.age} years old</span>
 				</div>
 				<div class="flex items-center text-charcoal">
-					<span class="font-bold w-24">Height:</span>
+					<span class="font-bold w-24"{t('heightLabel')}:</span>
 					<span>{formatMeasurement(post.height, 'cm')}</span>
 				</div>
 				<div class="flex items-center text-charcoal">
-					<span class="font-bold w-24">Weight:</span>
+					<span class="font-bold w-24"{t('weightLabel')}:</span>
 					<span>{formatMeasurement(post.weight, 'kg')}</span>
 				</div>
 			</div>
@@ -97,14 +98,14 @@
 					<div class="flex items-start text-charcoal">
 						<Calendar class="w-5 h-5 mr-3 mt-0.5 text-gray-500 shrink-0" />
 						<div>
-							<p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</p>
+							<p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t('date')}</p>
 							<p class="text-sm">{formattedDate}</p>
 						</div>
 					</div>
 					<div class="flex items-start text-charcoal">
 						<MapPin class="w-5 h-5 mr-3 mt-0.5 text-gray-500 shrink-0" />
 						<div>
-							<p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Location</p>
+							<p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t('location')}</p>
 							<p class="text-sm">{post.last_seen_location}</p>
 						</div>
 					</div>
@@ -112,7 +113,7 @@
 			</div>
 
 			<div class="grow">
-				<h3 class="font-bold text-charcoal mb-2">Description</h3>
+				<h3 class="font-bold text-charcoal mb-2">{t('description')}</h3>
 				<p class="text-charcoal leading-relaxed whitespace-pre-wrap">
 					{post.description}
 				</p>
