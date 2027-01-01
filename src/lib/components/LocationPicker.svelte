@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { t } from '$lib/language.svelte';
 
   let { latitude = $bindable<number | null>(null), longitude = $bindable<number | null>(null) } = $props();
   let mapElement: HTMLDivElement;
@@ -116,8 +117,8 @@
 <div class="space-y-2">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div>
-      <p class="text-sm font-medium text-charcoal">Pin the exact location on the map</p>
-      <p class="text-xs text-gray-500">Tap the map to place a marker. Drag it to adjust.</p>
+      <p class="text-sm font-medium text-charcoal">{t('pinLocation')}</p>
+      <p class="text-xs text-gray-500">{t('mapHelp')}</p>
     </div>
     <button type="button" onclick={useCurrentLocation} class="rounded-md border border-outline px-3 py-2 text-xs font-medium text-charcoal hover:bg-paper">
       Use my current location
@@ -127,7 +128,7 @@
   {#if latitude !== null && longitude !== null}
     <p class="text-xs text-gray-600">Pinned: {latitude}, {longitude}</p>
   {:else}
-    <p class="text-xs text-gray-500">No map pin selected yet. You can still enter the location above.</p>
+    <p class="text-xs text-gray-500">{t('noPin')}</p>
   {/if}
   {#if mapError}
     <p class="text-xs text-red-600">{mapError}</p>
