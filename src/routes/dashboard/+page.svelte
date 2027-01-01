@@ -230,7 +230,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline/60 py-2 first:border-0">
                       <div class="min-w-0 text-sm">
                         <p class="font-semibold text-charcoal">{match.post.full_name}</p>
-                        <p class="text-xs text-gray-600">{new Date(match.post.last_seen_date).toLocaleDateString('en-IN')} · {match.post.last_seen_location} · {match.score} points</p>
+                        <p class="text-xs text-gray-600">{new Date(match.post.last_seen_date).toLocaleDateString('en-IN')} · {match.post.last_seen_location} · {match.percentage}% {t('matchPercent')}</p>
                       </div>
                       <div class="flex shrink-0 gap-2">
                         <a href={`/post/${match.post.id}`} class="inline-flex items-center justify-center rounded-md border border-outline bg-white px-3 py-1.5 text-xs font-semibold text-charcoal hover:bg-paper">View</a>
