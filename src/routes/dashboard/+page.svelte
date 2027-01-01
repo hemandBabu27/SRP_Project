@@ -4,6 +4,7 @@
   import Button from '$lib/components/Button.svelte';
   import { findMatchesForMissing, type Post, type MatchResult } from '$lib/matchFinder';
   import { AlertCircle } from '@lucide/svelte';
+  import { t } from '$lib/language.svelte';
 
   let posts: Post[] = $state([]);
   let allFoundPosts: Post[] = $state([]);
@@ -76,10 +77,10 @@
   });
   
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this report permanently? This cannot be undone.')) return;
+    if (!confirm(t('deleteConfirm'))) return;
     const { error } = await supabase.from('posts').delete().eq('id', id).eq('user_id', user.id);
     if (error) {
-      alert('Could not delete report: ' + error.message);
+      alert(t('deleteFailed') + error.message);
       return;
     }
     posts = posts.filter(post => post.id !== id);
@@ -100,8 +101,8 @@
 <div class="max-w-4xl mx-auto space-y-6">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-outline pb-4 gap-4">
     <div>
-      <h1 class="text-3xl font-bold text-charcoal">Your Dashboard</h1>
-      <p class="text-gray-600 mt-1">Manage your reported cases here.</p>
+      <h1 class="text-3xl font-bold text-charcoal">{t('yourDashboard')}</h1>
+      <p class="text-gray-600 mt-1">{t('manageCases')}</p>
     </div>
     
     <div class="flex bg-white rounded-md border border-outline p-1 shrink-0">
@@ -122,12 +123,12 @@
 
   {#if loading}
     <div class="text-center py-12">
-      <p class="text-gray-500">Loading your cases...</p>
+      <p class="text-gray-500">{t('loadingCases')}</p>
     </div>
   {:else if !user}
     <div class="text-center py-12 bg-white rounded-lg border border-outline">
-      <p class="text-charcoal text-lg font-medium">Please log in to view your dashboard.</p>
-      <a href="/login" class="text-charcoal font-bold underline mt-2 inline-block">Go to Login</a>
+      <p class="text-charcoal text-lg font-medium">{t('pleaseLoginDashboard')}</p>
+      <a href="/login" class="text-charcoal font-bold underline mt-2 inline-block">{t('goLogin')}</a>
     </div>
   {:else}
     
@@ -146,7 +147,7 @@
                 <div class="flex justify-between items-start mb-4">
                   <div>
                     <h3 class="text-xl font-bold text-charcoal">{post.full_name}</h3>
-                    <p class="text-sm text-gray-500">Reported Missing • Status: {post.status}</p>
+                    <p class="text-sm text-gray-500">{t('reportedMissing')} • {t('status')}: {post.status}</p>
                   </div>
                 </div>
                 
@@ -154,8 +155,8 @@
                   <a href={`/post/${post.id}`} class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm border-2 border-outline text-charcoal hover:bg-outline/20">
                     View Case
                   </a>
-                  <a href={`/post/${post.id}/edit`} class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm border border-outline text-charcoal hover:bg-paper">Edit</a>
-                  <Button size="sm" variant="secondary" onclick={() => handleDelete(post.id)}>Delete</Button>
+                  <a href={`/post/${post.id}/edit`} class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm border border-outline text-charcoal hover:bg-paper">{t('edit')}</a>
+                  <Button size="sm" variant="secondary" onclick={() => handleDelete(post.id)}>{t('delete')}</Button>
                   {#if post.status === 'ACTIVE'}
                     <Button size="sm" variant="primary" onclick={() => handleMarkResolved(post.id)}>
                       Mark as Resolved
@@ -167,7 +168,7 @@
               <!-- Match Notification Area -->
               {#if topMatch}
                 <div class="border-t border-outline bg-amber-50/50 px-4 py-3">
-                  <h4 class="mb-2 text-sm font-semibold text-charcoal">Possible match</h4>
+                  <h4 class="mb-2 text-sm font-semibold text-charcoal">{t('possibleMatch')}</h4>
                   {#each matches as match (match.post.id)}
                     <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline/60 py-2 first:border-0">
                       <div class="min-w-0 text-sm">
@@ -175,8 +176,8 @@
                         <p class="text-xs text-gray-600">{new Date(match.post.last_seen_date).toLocaleDateString('en-IN')} · {match.post.last_seen_location} · {match.score} points</p>
                       </div>
                       <div class="flex shrink-0 gap-2">
-                        <a href={`/post/${match.post.id}`} class="inline-flex items-center justify-center rounded-md border border-outline bg-white px-3 py-1.5 text-xs font-semibold text-charcoal hover:bg-paper">View</a>
-                        <a href={`/chat?missing=${post.id}&found=${match.post.id}`} class="inline-flex items-center justify-center rounded-md bg-charcoal px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">Chat</a>
+                        <a href={`/post/${match.post.id}`} class="inline-flex items-center justify-center rounded-md border border-outline bg-white px-3 py-1.5 text-xs font-semibold text-charcoal hover:bg-paper">{t('view')}</a>
+                        <a href={`/chat?missing=${post.id}&found=${match.post.id}`} class="inline-flex items-center justify-center rounded-md bg-charcoal px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">{t('chat')}</a>
                       </div>
                     </div>
                   {/each}
@@ -187,9 +188,9 @@
         </div>
       {:else}
         <div class="text-center py-12 bg-white rounded-lg border border-outline border-dashed">
-          <p class="text-charcoal text-lg font-medium">You haven't reported any missing persons.</p>
+          <p class="text-charcoal text-lg font-medium">{t('noMissing')}</p>
           <div class="mt-4 flex justify-center">
-            <a href="/post/lost" class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm bg-charcoal text-white hover:bg-opacity-90">Report Missing Person</a>
+            <a href="/post/lost" class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm bg-charcoal text-white hover:bg-opacity-90">{t('reportMissing')}</a>
           </div>
         </div>
       {/if}
@@ -204,7 +205,7 @@
             <div class="bg-white rounded-lg border border-outline overflow-hidden shadow-sm p-6 relative">
               <div class="mb-4">
                 <h3 class="text-xl font-bold text-charcoal">{post.full_name}</h3>
-                <p class="text-sm text-gray-500">Reported Found • Status: {post.status}</p>
+                <p class="text-sm text-gray-500">{t('reportedFound')} • {t('status')}: {post.status}</p>
               </div>
               
               <div class="flex space-x-3">
@@ -222,7 +223,7 @@
 
               {#if possibleMatches.length > 0}
                 <div class="mt-4 border-t border-outline bg-amber-50/50 -mx-6 -mb-6 px-4 py-3">
-                  <h4 class="mb-2 text-sm font-semibold text-charcoal">Possible matches</h4>
+                  <h4 class="mb-2 text-sm font-semibold text-charcoal">{t('possibleMatches')}</h4>
                   {#each possibleMatches as match (match.post.id)}
                     <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline/60 py-2 first:border-0">
                       <div class="min-w-0 text-sm">
@@ -242,9 +243,9 @@
         </div>
       {:else}
         <div class="text-center py-12 bg-white rounded-lg border border-outline border-dashed">
-          <p class="text-charcoal text-lg font-medium">You haven't reported any found persons.</p>
+          <p class="text-charcoal text-lg font-medium">{t('noFound')}</p>
           <div class="mt-4 flex justify-center">
-            <a href="/post/found" class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm border-2 border-outline text-charcoal hover:bg-outline/20">Report Found Person</a>
+            <a href="/post/found" class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm border-2 border-outline text-charcoal hover:bg-outline/20">{t('reportFound')}</a>
           </div>
         </div>
       {/if}
