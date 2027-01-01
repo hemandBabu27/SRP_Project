@@ -13,7 +13,6 @@
       last_seen_date: string;
       last_seen_location: string;
       description: string;
-      image_url?: string;
       status: 'ACTIVE' | 'RESOLVED';
     };
   }
@@ -60,19 +59,7 @@
   }));
 </script>
 
-<div class="bg-white rounded-lg border border-outline overflow-hidden flex flex-col md:flex-row shadow-sm hover:shadow-md transition-shadow">
-  <!-- Image Section -->
-  <div class="w-full md:w-1/3 h-64 md:h-auto bg-paper flex-shrink-0 relative">
-    {#if post.image_url}
-      <img src={post.image_url} alt={post.full_name} class="w-full h-full object-cover" />
-    {:else}
-      <div class="w-full h-full flex items-center justify-center text-outline">
-        <span class="text-sm">{t('noImage')}</span>
-      </div>
-    {/if}
-    <!-- Status Badge overlay for mobile or small screens, though we'll put it in content area -->
-  </div>
-
+<div class="bg-white rounded-lg border border-outline overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-shadow">
   <!-- Content Section -->
   <div class="p-6 flex flex-col flex-grow">
     <div class="flex justify-between items-start mb-4">
