@@ -3,6 +3,7 @@
   import { supabase } from '$lib/supabaseClient';
   import Button from '$lib/components/Button.svelte';
   import Input from '$lib/components/Input.svelte';
+  import { t } from '$lib/language.svelte';
 
   let loading = $state(false);
   let errorMessage = $state('');
@@ -40,15 +41,15 @@
 
 <div class="max-w-md mx-auto mt-12 bg-white p-8 rounded-lg border border-outline shadow-sm">
   <div class="text-center mb-8">
-    <h1 class="text-3xl font-bold text-charcoal">Create an Account</h1>
-    <p class="text-gray-600 mt-2">Join us to help bring missing persons home safely.</p>
+    <h1 class="text-3xl font-bold text-charcoal">{t('createAccount')}</h1>
+    <p class="text-gray-600 mt-2">{t('registerHelp')}</p>
   </div>
 
   <form onsubmit={handleRegister} class="space-y-6">
     <Input 
       name="full_name" 
       type="text" 
-      label="Full Name" 
+      label={t("fullName")} 
       placeholder="John Doe"
       required
     />
@@ -56,7 +57,7 @@
     <Input 
       name="email" 
       type="email" 
-      label="Email Address" 
+      label={t("email")} 
       placeholder="you@example.com"
       required
     />
@@ -64,7 +65,7 @@
     <Input 
       name="password" 
       type="password" 
-      label="Password" 
+      label={t("password")} 
       placeholder="••••••••"
       required
     />
@@ -76,11 +77,11 @@
     {/if}
 
     <Button type="submit" class="w-full" disabled={loading}>
-      {loading ? 'Signing up...' : 'Sign Up'}
+      {loading ? t('signingUp') : t('signUp')}
     </Button>
   </form>
   
   <p class="text-center mt-6 text-sm text-gray-600">
-    Already have an account? <a href="/login" class="text-charcoal font-bold hover:underline">Log in</a>
+    Already have an account? <a href="/login" class="text-charcoal font-bold hover:underline">{t('login')}</a>
   </p>
 </div>
