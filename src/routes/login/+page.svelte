@@ -3,6 +3,7 @@
   import { supabase } from '$lib/supabaseClient';
   import Button from '$lib/components/Button.svelte';
   import Input from '$lib/components/Input.svelte';
+  import { t } from '$lib/language.svelte';
 
   let loading = $state(false);
   let errorMessage = $state('');
@@ -33,15 +34,15 @@
 
 <div class="max-w-md mx-auto mt-12 bg-white p-8 rounded-lg border border-outline shadow-sm">
   <div class="text-center mb-8">
-    <h1 class="text-3xl font-bold text-charcoal">Welcome Back</h1>
-    <p class="text-gray-600 mt-2">Log in to manage your cases.</p>
+    <h1 class="text-3xl font-bold text-charcoal">{t('welcome')}</h1>
+    <p class="text-gray-600 mt-2">{t('loginHelp')}</p>
   </div>
 
   <form onsubmit={handleLogin} class="space-y-6">
     <Input 
       name="email" 
       type="email" 
-      label="Email Address" 
+      label={t("email")} 
       placeholder="you@example.com"
       required
     />
@@ -49,7 +50,7 @@
     <Input 
       name="password" 
       type="password" 
-      label="Password" 
+      label={t("password")} 
       placeholder="••••••••"
       required
     />
@@ -61,11 +62,11 @@
     {/if}
 
     <Button type="submit" class="w-full" disabled={loading}>
-      {loading ? 'Logging in...' : 'Log In'}
+      {loading ? t('loggingIn') : t('login')}
     </Button>
   </form>
   
   <p class="text-center mt-6 text-sm text-gray-600">
-    Don't have an account? <a href="/register" class="text-charcoal font-bold hover:underline">Sign up</a>
+    Don't have an account? <a href="/register" class="text-charcoal font-bold hover:underline">{t('signUp')}</a>
   </p>
 </div>
