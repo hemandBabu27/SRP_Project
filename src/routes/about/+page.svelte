@@ -19,7 +19,7 @@
 </script>
 
 <svelte:head>
-  <title>{t('about')} | TRACE</title>
+  <title>About</title>
   <meta name="description" content="How TRACE supports missing-person reporting, information sharing and safe reunification." />
 </svelte:head>
 
