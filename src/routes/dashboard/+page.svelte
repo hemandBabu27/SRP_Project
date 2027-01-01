@@ -174,9 +174,9 @@
                         <p class="font-semibold text-charcoal">{match.post.full_name}</p>
                         <p class="text-xs text-gray-600">{new Date(match.post.last_seen_date).toLocaleDateString('en-IN')} · {match.post.last_seen_location} · {match.score} points</p>
                       </div>
-                      <div class="flex shrink-0 gap-3 text-xs font-semibold">
-                        <a href={`/post/${match.post.id}`} class="underline">View</a>
-                        <a href={`/chat?missing=${post.id}&found=${match.post.id}`} class="underline">Chat</a>
+                      <div class="flex shrink-0 gap-2">
+                        <a href={`/post/${match.post.id}`} class="inline-flex items-center justify-center rounded-md border border-outline bg-white px-3 py-1.5 text-xs font-semibold text-charcoal hover:bg-paper">View</a>
+                        <a href={`/chat?missing=${post.id}&found=${match.post.id}`} class="inline-flex items-center justify-center rounded-md bg-charcoal px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">Chat</a>
                       </div>
                     </div>
                   {/each}
@@ -229,9 +229,9 @@
                         <p class="font-semibold text-charcoal">{match.post.full_name}</p>
                         <p class="text-xs text-gray-600">{new Date(match.post.last_seen_date).toLocaleDateString('en-IN')} · {match.post.last_seen_location} · {match.score} points</p>
                       </div>
-                      <div class="flex shrink-0 gap-3 text-xs font-semibold">
-                        <a href={`/post/${match.post.id}`} class="underline">View</a>
-                        <a href={`/chat?missing=${match.post.id}&found=${post.id}`} class="underline">Chat</a>
+                      <div class="flex shrink-0 gap-2">
+                        <a href={`/post/${match.post.id}`} class="inline-flex items-center justify-center rounded-md border border-outline bg-white px-3 py-1.5 text-xs font-semibold text-charcoal hover:bg-paper">View</a>
+                        <a href={`/chat?missing=${match.post.id}&found=${post.id}`} class="inline-flex items-center justify-center rounded-md bg-charcoal px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">Chat</a>
                       </div>
                     </div>
                   {/each}
