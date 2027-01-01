@@ -89,14 +89,14 @@
       <div class="flex items-start text-charcoal">
         <Calendar class="w-5 h-5 mr-3 mt-0.5 text-gray-500 shrink-0" />
         <div>
-          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t('dateMissing')}</p>
+          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{post.post_type === 'MISSING' ? t('dateMissing') : t('dateFound')}</p>
           <p class="text-sm">{formattedDate}</p>
         </div>
       </div>
       <div class="flex items-start text-charcoal">
         <MapPin class="w-5 h-5 mr-3 mt-0.5 text-gray-500 shrink-0" />
         <div>
-          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t('locationMissing')}</p>
+          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">{post.post_type === 'MISSING' ? t('locationMissing') : t('locationFound')}</p>
           <p class="text-sm">{post.last_seen_location}</p>
         </div>
       </div>
