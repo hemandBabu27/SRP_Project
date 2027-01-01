@@ -39,7 +39,7 @@
           post: missingPost,
           score: findMatchesForMissing(missingPost, [foundPost])[0]?.score ?? 0
         }))
-        .filter(match => match.score >= 3)
+        .filter(match => match.score >= 2)
         .sort((a, b) => b.score - a.score);
       map.set(foundPost.id, matches);
     }
@@ -268,7 +268,7 @@
                         <p class="text-sm text-gray-600">Reported on {new Date(match.post.last_seen_date).toLocaleDateString('en-IN')} · {match.post.last_seen_location}</p>
                         <p class="text-xs font-semibold text-functional-amber mt-1">Details compatibility points: {match.score}</p>
                       </div>
-                      <a href={`/post/${match.post.id}`} class="shrink-0 text-sm bg-functional-amber text-white px-4 py-2 rounded font-medium hover:bg-opacity-90">View Possible Match</a>
+                      <div class="flex shrink-0 flex-wrap gap-2"><a href={`/post/${match.post.id}`} class="text-sm font-medium underline">View Possible Match</a><a href={`/chat?missing=${match.post.id}&found=${post.id}`} class="rounded bg-charcoal px-4 py-2 text-sm font-medium text-white">Open secure chat</a></div>
                     </div>
                   {/each}
                   <p class="text-xs text-gray-500 mt-2">A possible match is only a lead, not confirmation of identity.</p>
