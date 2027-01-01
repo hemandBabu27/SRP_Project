@@ -76,7 +76,6 @@
       return;
     }
 
-    let image_url = '';
     let privateEvidencePath = '';
     
     // Upload image if provided
@@ -94,10 +93,10 @@
       }
       const fileExt = image.type === 'image/png' ? 'png' : image.type === 'image/webp' ? 'webp' : 'jpg';
       const fileName = crypto.randomUUID() + '.' + fileExt;
-      const filePath = `found/${fileName}`;
+      const filePath = `${userId}/found/${fileName}`;
       
       const { error: uploadError } = await supabase.storage
-        .from('images')
+        .from('case-evidence')
         .upload(filePath, image, { contentType: image.type, cacheControl: '3600', upsert: false });
         
       if (uploadError) {
@@ -106,24 +105,8 @@
         return;
       }
       
-      const { data: urlData } = supabase.storage
-        .from('images')
-        .getPublicUrl(filePath);
-        
-      image_url = urlData.publicUrl;
+      privateEvidencePath = filePath;
 
-      // Store private evidence only when explicit face-processing consent is given.
-      if (faceConsent) {
-        privateEvidencePath = `${userId}/found/${Date.now()}-${fileName}`;
-        const { error: evidenceError } = await supabase.storage
-          .from('case-evidence')
-          .upload(privateEvidencePath, image, { contentType: image.type, cacheControl: '3600', upsert: false });
-        if (evidenceError) {
-          errorMessage = t('privateUploadFailed') + evidenceError.message;
-          loading = false;
-          return;
-        }
-      }
     }
 
     // Insert post
@@ -141,7 +124,7 @@
       location_latitude: locationLatitude,
       location_longitude: locationLongitude,
         description,
-        image_url,
+        image_url: null,
         status: 'ACTIVE',
         face_processing_consent: faceConsent,
         private_evidence_path: privateEvidencePath || null
