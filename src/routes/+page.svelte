@@ -19,4 +19,4 @@
   <div class="flex flex-wrap gap-1 rounded-xl border border-outline bg-white p-1">{#each [{value:'ALL',label:t('allCases')},{value:'MISSING',label:t('missing')},{value:'FOUND',label:t('found')}] as option}<button class="rounded-lg px-3 py-2 text-sm font-semibold transition {filter === option.value ? 'bg-[#eaf2ec] text-india-green shadow-sm' : 'text-gray-500 hover:text-charcoal'}" aria-pressed={filter === option.value} onclick={() => filter = option.value}>{option.label}</button>{/each}</div>
 </div>
 <div class="grid grid-cols-1 gap-5">{#if filteredPosts.length > 0}{#each filteredPosts as post (post.id)}<PostCard {post} />{/each}{:else}<div class="rounded-2xl border border-dashed border-outline bg-white px-6 py-14 text-center"><p class="text-lg font-semibold text-charcoal">{t('noCases')}</p><p class="mt-1 text-sm text-gray-500">{t('tryAnother')}</p></div>{/if}</div>
-<footer class="mt-10 rounded-2xl border border-outline bg-white p-5 text-sm text-gray-600"><strong class="text-charcoal">TRACE</strong> {t("disclaimer")}</footer>
+
