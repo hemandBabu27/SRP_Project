@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { MapPin, Calendar, Clock, Phone, AlertCircle } from '@lucide/svelte';
+	import { MapPin, Calendar, Clock, Phone } from '@lucide/svelte';
   import { t, languageState } from '$lib/language.svelte';
 
 	let { data } = $props();
