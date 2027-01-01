@@ -213,7 +213,7 @@
                   View Case
                 </a>
                 <a href={`/post/${post.id}/edit`} class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm border border-outline text-charcoal hover:bg-paper">Edit</a>
-                <Button size="sm" variant="secondary" onclick={() => handleDelete(post.id)}>Delete</Button>
+                <Button size="sm" variant="secondary" onclick={() => handleDelete(post.id)}>{t('delete')}</Button>
                 {#if post.status === 'ACTIVE'}
                   <Button size="sm" class="!bg-functional-green hover:!opacity-90" onclick={() => handleMarkResolved(post.id)}>
                     Mark as Resolved
