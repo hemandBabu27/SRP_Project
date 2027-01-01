@@ -34,7 +34,7 @@
     </div>
   </div>
   <div class="px-5 py-10 sm:px-10">
-    <div class="mb-6 text-center"><p class="text-xs font-bold uppercase tracking-[0.18em] text-india-green">TRACE FLOW</p><h2 class="mt-2 text-2xl font-extrabold text-charcoal">{t('howItWorks')}</h2></div>
+    <div class="mb-6 text-center"><p class="text-xs font-bold uppercase tracking-[0.18em] text-india-green">{t('flowLabel')}</p><h2 class="mt-2 text-2xl font-extrabold text-charcoal">{t('howItWorks')}</h2></div>
     <div class="relative">
       <svg class="flow-lines pointer-events-none absolute inset-0 hidden h-full w-full md:block" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true">
         <path d="M125 75 H875" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
@@ -51,7 +51,7 @@
         {/each}
       </div>
     </div>
-    <div class="mt-12 mb-6 text-center"><p class="text-xs font-bold uppercase tracking-[0.18em] text-india-green">CONNECTED RESPONSE NETWORK</p><h2 class="mt-2 text-2xl font-extrabold text-charcoal">{t('stakeholders')}</h2></div>
+    <div class="mt-12 mb-6 text-center"><p class="text-xs font-bold uppercase tracking-[0.18em] text-india-green">{t('networkLabel')}</p><h2 class="mt-2 text-2xl font-extrabold text-charcoal">{t('stakeholders')}</h2></div>
     <div class="relative mx-auto mb-7 max-w-4xl rounded-3xl border border-emerald-100 bg-gradient-to-r from-emerald-50 via-white to-sky-50 p-5 sm:p-7">
       <div class="absolute left-1/2 top-0 h-full border-l-2 border-dashed border-emerald-200"></div>
       <div class="relative mx-auto flex max-w-xs flex-col items-center rounded-2xl border border-emerald-200 bg-white px-6 py-4 text-center shadow-md">
@@ -62,7 +62,7 @@
           <div class="stakeholder-node rounded-xl border border-white bg-white/95 p-3 text-center shadow-sm" style="animation-delay: {index * 120}ms"><span class="text-2xl">{stakeholder.icon}</span><p class="mt-1 text-xs font-extrabold text-charcoal sm:text-sm">{t(stakeholder.key)}</p></div>
         {/each}
       </div>
-      <p class="relative mt-4 text-center text-xs text-gray-500">↔ Information and coordination flow through TRACE, with appropriate verification by authorised responders.</p>
+      <p class="relative mt-4 text-center text-xs text-gray-500">↔ {t('stakeholderFlow')}</p>
     </div>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each stakeholders as stakeholder}
