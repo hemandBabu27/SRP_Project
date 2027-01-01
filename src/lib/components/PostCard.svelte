@@ -9,7 +9,6 @@
     age: number | null;
     height: string | null;
     weight: string | null;
-    last_seen_location: string | null;
     district?: string | null;
     state?: string | null;
     status: 'ACTIVE' | 'RESOLVED';
@@ -29,10 +28,7 @@
     const state = post.state?.trim();
     if (district && state) return `${district}, ${state}`;
     if (district || state) return district || state || '—';
-    const parts = (post.last_seen_location ?? '').split(',').map(part => part.trim()).filter(Boolean);
-    if (parts.length > 1) return parts[parts.length - 1];
-    const single = parts[0] ?? '';
-    return single && single.length <= 28 && single.split(/\s+/).length <= 3 && !/\d/.test(single) ? single : '—';
+    return '—';
   });
   let statusLabel = $derived(post.status === 'RESOLVED' ? t('resolved') : post.post_type === 'MISSING' ? t('activeSearch') : t('foundPerson'));
 </script>
