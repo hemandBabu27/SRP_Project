@@ -10,6 +10,7 @@
   let loading = $state(false);
   let userId = $state('');
   let errorMessage = $state('');
+  let selectedImageName = $state('');
   let locationLatitude = $state<number | null>(null);
   let locationLongitude = $state<number | null>(null);
 
@@ -19,6 +20,11 @@
       userId = user.id;
     }
   });
+
+  const handleImageChange = (event: Event) => {
+    const input = event.currentTarget as HTMLInputElement;
+    selectedImageName = input.files?.[0]?.name ?? '';
+  };
 
   const formatDateInput = (event: Event) => {
     const input = event.currentTarget as HTMLInputElement;
@@ -80,13 +86,19 @@
         loading = false;
         return;
       }
-      const fileExt = image.name.split('.').pop()?.toLowerCase() || 'jpg';
-      const fileName = `${crypto.randomUUID()}.${fileExt}`;
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowedTypes.includes(image.type)) {
+        errorMessage = t('imageTypes');
+        loading = false;
+        return;
+      }
+      const fileExt = image.type === 'image/png' ? 'png' : image.type === 'image/webp' ? 'webp' : 'jpg';
+      const fileName = crypto.randomUUID() + '.' + fileExt;
       const filePath = `found/${fileName}`;
       
       const { error: uploadError } = await supabase.storage
         .from('images')
-        .upload(filePath, image);
+        .upload(filePath, image, { contentType: image.type, cacheControl: '3600', upsert: false });
         
       if (uploadError) {
         errorMessage = t('uploadFailed') + uploadError.message;
@@ -105,7 +117,7 @@
         privateEvidencePath = `${userId}/found/${Date.now()}-${fileName}`;
         const { error: evidenceError } = await supabase.storage
           .from('case-evidence')
-          .upload(privateEvidencePath, image, { upsert: false });
+          .upload(privateEvidencePath, image, { contentType: image.type, cacheControl: '3600', upsert: false });
         if (evidenceError) {
           errorMessage = t('privateUploadFailed') + evidenceError.message;
           loading = false;
@@ -192,8 +204,9 @@
 
     <div class="flex flex-col gap-1.5 w-full">
       <label for="image" class="text-sm font-medium text-charcoal">{t('foundPhoto')}</label>
-      <input type="file" id="image" name="image" accept="image/*" class="sr-only" />
+      <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" onchange={handleImageChange} class="sr-only" />
       <label for="image" class="inline-flex w-fit cursor-pointer rounded-md border border-outline bg-paper px-4 py-2 text-sm font-medium text-charcoal hover:bg-outline/20">{t('chooseFile')}</label>
+      <p class="text-xs text-gray-500">{selectedImageName || t('imageTypes')}</p>
     </div>
     
     <label class="flex items-start gap-3 rounded-lg border border-outline bg-paper p-3 text-sm text-gray-700">
