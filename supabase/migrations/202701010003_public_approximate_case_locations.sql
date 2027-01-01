@@ -56,3 +56,4 @@ where p.id = c.id;
 
 -- These are the only extra public fields required by the community summary.
 grant select (district, state) on public.posts to anon, authenticated;
+grant insert (district, state) on public.posts to authenticated;
