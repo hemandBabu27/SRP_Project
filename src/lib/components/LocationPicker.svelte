@@ -83,7 +83,7 @@
         leafletMap.on('click', (event: any) => placeMarker?.(event.latlng.lat, event.latlng.lng));
         setTimeout(() => leafletMap?.invalidateSize(), 100);
       } catch (error) {
-        mapError = error instanceof Error ? error.message : 'Map could not be loaded.';
+        mapError = t('mapLoadFailed');
       }
     };
 
@@ -98,7 +98,7 @@
 
   const useCurrentLocation = () => {
     if (!navigator.geolocation) {
-      mapError = 'Location is not supported by this browser.';
+      mapError = t('locationUnsupported');
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -109,7 +109,7 @@
         placeMarker?.(lat, lng);
         mapError = '';
       },
-      () => mapError = 'Could not access your location. Allow location permission or select the map manually.'
+      () => mapError = t('locationDenied')
     );
   };
 </script>
@@ -121,12 +121,12 @@
       <p class="text-xs text-gray-500">{t('mapHelp')}</p>
     </div>
     <button type="button" onclick={useCurrentLocation} class="rounded-md border border-outline px-3 py-2 text-xs font-medium text-charcoal hover:bg-paper">
-      Use my current location
+      {t('useCurrentLocation')}
     </button>
   </div>
   <div bind:this={mapElement} class="z-0 h-72 w-full overflow-hidden rounded-lg border border-outline"></div>
   {#if latitude !== null && longitude !== null}
-    <p class="text-xs text-gray-600">Pinned: {latitude}, {longitude}</p>
+    <p class="text-xs text-gray-600">{t('pinned')}: {latitude}, {longitude}</p>
   {:else}
     <p class="text-xs text-gray-500">{t('noPin')}</p>
   {/if}
