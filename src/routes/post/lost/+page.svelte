@@ -2,6 +2,7 @@
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import { supabase } from '$lib/supabaseClient';
+  import { t } from '$lib/language.svelte';
   import Button from '$lib/components/Button.svelte';
   import Input from '$lib/components/Input.svelte';
   import LocationPicker from '$lib/components/LocationPicker.svelte';
@@ -43,7 +44,7 @@
     errorMessage = '';
 
     if (!userId) {
-      errorMessage = 'You must be logged in to post.';
+      errorMessage = t('loginRequired');
       loading = false;
       return;
     }
@@ -61,7 +62,7 @@
     const faceConsent = formData.get('face_processing_consent') === 'on';
     const lastSeenISO = parseIndianDate(lastSeenDate || '');
     if (!lastSeenISO) {
-      errorMessage = 'Enter the date in DD/MM/YYYY format.';
+      errorMessage = t('dateFormat');
       loading = false;
       return;
     }
@@ -71,7 +72,7 @@
 
     if (image && image.size > 0) {
       if (image.size > 10 * 1024 * 1024) {
-        errorMessage = 'Photographs must be 10 MB or smaller.';
+        errorMessage = t('uploadLimit');
         loading = false;
         return;
       }
@@ -133,8 +134,8 @@
 
 <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg border border-outline shadow-sm">
   <div class="mb-8 border-l-4 border-functional-amber pl-4">
-    <h1 class="text-3xl font-bold text-charcoal">Report Missing Person</h1>
-    <p class="text-gray-600 mt-2">Please provide as much accurate information as possible to help the search.</p>
+    <h1 class="text-3xl font-bold text-charcoal">{t('missingTitle')}</h1>
+    <p class="text-gray-600 mt-2">{t('missingHelp')}</p>
   </div>
 
   <form onsubmit={handleSubmit} class="space-y-6">
@@ -145,33 +146,33 @@
     {/if}
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <Input name="full_name" type="text" label="Full Name" required />
-      <Input name="age" type="number" label="Age" required />
-      <Input name="height" type="number" min="0" step="0.1" inputmode="decimal" label="Height (cm)" placeholder="e.g. 170" />
-      <Input name="weight" type="number" min="0" step="0.1" inputmode="decimal" label="Weight (kg)" placeholder="e.g. 65" />
+      <Input name="full_name" type="text" label={t('fullName')} required />
+      <Input name="age" type="number" label={t('age')} required />
+      <Input name="height" type="number" min="0" step="0.1" inputmode="decimal" label={t('height')} placeholder="e.g. 170" />
+      <Input name="weight" type="number" min="0" step="0.1" inputmode="decimal" label={t('weight')} placeholder="e.g. 65" />
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <Input name="last_seen_date" type="text" inputmode="numeric" autocomplete="off" oninput={formatDateInput} placeholder="DD/MM/YYYY" label="Last Seen Date (DD/MM/YYYY)" required />
-      <Input name="last_seen_location" type="text" label="Last Seen Location" placeholder="City, State, or specific address" required />
+      <Input name="last_seen_date" type="text" inputmode="numeric" autocomplete="off" oninput={formatDateInput} placeholder="DD/MM/YYYY" label={t('dateMissing')} required />
+      <Input name="last_seen_location" type="text" label={t('locationMissing')} placeholder={t('locationMissing')} required />
     </div>
 
     <LocationPicker bind:latitude={locationLatitude} bind:longitude={locationLongitude} />
 
     <div class="flex flex-col gap-1.5 w-full">
-      <label for="description" class="text-sm font-medium text-charcoal">Description & Identifying Features</label>
+      <label for="description" class="text-sm font-medium text-charcoal">{t('missingDescription')}</label>
       <textarea id="description" name="description" rows="4" class="px-3 py-2 bg-white border border-outline rounded-md text-charcoal focus:outline-none focus:ring-2 focus:ring-charcoal focus:ring-offset-1 transition-shadow" required></textarea>
     </div>
 
     <div class="flex flex-col gap-1.5 w-full">
-      <label for="image" class="text-sm font-medium text-charcoal">Recent Photograph</label>
+      <label for="image" class="text-sm font-medium text-charcoal">{t('recentPhoto')}</label>
       <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-paper file:text-charcoal hover:file:bg-outline/20" />
-      <p class="text-xs text-gray-500">JPEG, PNG or WebP. Maximum 10 MB.</p>
+      <p class="text-xs text-gray-500">{t('imageTypes')}</p>
     </div>
 
     <label class="flex items-start gap-3 rounded-lg border border-outline bg-paper p-3 text-sm text-gray-700">
       <input type="checkbox" name="face_processing_consent" class="mt-1" />
-      <span>I am authorized to submit this image and consent to optional face-comparison processing to identify possible found-person reports. I understand that any result is only a lead for human review.</span>
+      <span>{t('faceConsent')}</span>
     </label>
 
     {#if errorMessage}
@@ -179,7 +180,7 @@
     {/if}
 
     <Button type="submit" class="w-full" variant="danger" disabled={loading || !userId}>
-      {loading ? 'Submitting Report...' : 'Submit Missing Person Report'}
+      {loading ? t('submitting') : t('submitMissing')}
     </Button>
   </form>
 </div>
