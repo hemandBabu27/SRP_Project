@@ -12,7 +12,7 @@
     approx_location: string;
     status: 'ACTIVE' | 'RESOLVED';
   }
-  let { post }: { post: CommunityPost } = $props();
+  let { post, chatHref = '', onSearchOpposite }: { post: CommunityPost; chatHref?: string; onSearchOpposite: () => void } = $props();
 
   const formatMeasurement = (value: string | null | undefined, unit: 'cm' | 'kg') => {
     if (!value?.trim()) return '—';
@@ -45,4 +45,13 @@
       <dd class="mt-1 flex items-start gap-1 font-medium text-charcoal"><MapPin class="mt-0.5 h-4 w-4 shrink-0 text-gray-500" />{approximateLocation}</dd>
     </div>
   </dl>
+  <div class="mt-5 flex flex-wrap gap-2 border-t border-outline pt-4">
+    <a href={`/post/${post.id}`} class="inline-flex items-center justify-center rounded-md border border-outline bg-white px-3 py-2 text-sm font-semibold text-charcoal hover:bg-paper">View case</a>
+    <button type="button" onclick={onSearchOpposite} class="inline-flex items-center justify-center rounded-md border border-outline bg-white px-3 py-2 text-sm font-semibold text-charcoal hover:bg-paper">Search {post.post_type === 'MISSING' ? 'found' : 'missing'} cases</button>
+    {#if chatHref}
+      <a href={chatHref} class="inline-flex items-center justify-center rounded-md bg-charcoal px-3 py-2 text-sm font-semibold text-white hover:opacity-90">TRACE Connect</a>
+    {:else}
+      <span class="inline-flex items-center rounded-md bg-paper px-3 py-2 text-xs text-gray-500">TRACE Connect is available when you have an active opposite-type report.</span>
+    {/if}
+  </div>
 </article>
