@@ -54,25 +54,7 @@
 
 <div class="max-w-4xl mx-auto bg-white rounded-lg border border-outline overflow-hidden shadow-sm">
 	<div class="md:flex">
-		<div class="md:w-1/2 h-96 md:h-auto bg-paper shrink-0 relative">
-			{#if post.image_url}
-				<img src={post.image_url} alt={post.full_name} class="w-full h-full object-cover" />
-			{:else}
-				<div class="w-full h-full flex flex-col items-center justify-center text-outline">
-					<AlertCircle class="w-12 h-12 mb-2 opacity-50" />
-					<span class="text-sm font-medium">{t('noImage')}</span>
-				</div>
-			{/if}
-			<div class="absolute top-4 left-4">
-				<span
-					class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-sm {statusColor}"
-				>
-					{statusLabel}
-				</span>
-			</div>
-		</div>
-
-		<div class="p-8 md:w-1/2 flex flex-col">
+		<div class="p-8 w-full flex flex-col">
 			<h1 class="text-4xl font-bold text-charcoal mb-6">{post.full_name}</h1>
 
 			<div class="space-y-4 mb-8">
