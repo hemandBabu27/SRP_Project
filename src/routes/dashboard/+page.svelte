@@ -180,40 +180,20 @@
               
               <!-- Match Notification Area -->
               {#if topMatch}
-                <div class="border-t border-outline bg-amber-50/50 p-6">
-                  <div class="flex items-center gap-2 mb-3">
-                    <AlertCircle class="text-functional-amber w-5 h-5" />
-                    <h4 class="font-bold text-functional-amber text-lg">Possible details-based lead</h4>
-                  </div>
-                  
-                  <div class="bg-white p-4 rounded border border-outline/50 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-                    <div>
-                      <p class="font-bold text-charcoal">Best details-based candidate: {topMatch.post.full_name}</p>
-                      <p class="text-sm text-gray-600">Found on {new Date(topMatch.post.last_seen_date).toLocaleDateString('en-IN')} at {topMatch.post.last_seen_location}</p>
-                      <p class="text-xs font-semibold text-functional-amber mt-1">Details compatibility points: {topMatch.score}</p>
-                    </div>
-                    <a href={`/post/${topMatch.post.id}`} class="shrink-0 text-sm bg-functional-amber text-white px-4 py-2 rounded font-medium hover:bg-opacity-90">
-                      View Profile &rarr;
-                    </a>
-                  </div>
-                  
-                  <!-- Other Matches -->
-                  {#if otherMatches.length > 0}
-                    <div class="mt-4">
-                      <p class="text-sm font-semibold text-gray-600 mb-2">Other Possible Matches ({otherMatches.length}):</p>
-                      <div class="space-y-2">
-                        {#each otherMatches as match}
-                           <div class="bg-white p-3 rounded border border-outline/30 flex justify-between items-center">
-                             <div class="text-sm">
-                               <span class="font-bold text-charcoal">{match.post.full_name}</span> 
-                               <span class="text-gray-500 ml-2">Score: {match.score}</span>
-                             </div>
-                             <a href={`/post/${match.post.id}`} class="text-xs font-semibold text-charcoal hover:underline">View</a>
-                           </div>
-                        {/each}
+                <div class="border-t border-outline bg-amber-50/50 px-4 py-3">
+                  <h4 class="mb-2 text-sm font-semibold text-charcoal">Possible match</h4>
+                  {#each matches as match (match.post.id)}
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline/60 py-2 first:border-0">
+                      <div class="min-w-0 text-sm">
+                        <p class="font-semibold text-charcoal">{match.post.full_name}</p>
+                        <p class="text-xs text-gray-600">{new Date(match.post.last_seen_date).toLocaleDateString('en-IN')} · {match.post.last_seen_location} · {match.score} points</p>
+                      </div>
+                      <div class="flex shrink-0 gap-3 text-xs font-semibold">
+                        <a href={`/post/${match.post.id}`} class="underline">View</a>
+                        <a href={`/chat?missing=${post.id}&found=${match.post.id}`} class="underline">Chat</a>
                       </div>
                     </div>
-                  {/if}
+                  {/each}
                 </div>
               {/if}
             </div>
@@ -255,23 +235,20 @@
               </div>
 
               {#if possibleMatches.length > 0}
-                <div class="mt-5 border-t border-outline bg-amber-50/50 -mx-6 -mb-6 p-6">
-                  <div class="flex items-center gap-2 mb-3">
-                    <AlertCircle class="text-functional-amber w-5 h-5" />
-                    <h4 class="font-bold text-functional-amber text-lg">Possible missing-person match</h4>
-                  </div>
-                  <p class="text-sm text-gray-600 mb-3">TRACE found active missing-person reports with compatible details. The reporter of each missing case will also see this found report as a possible match.</p>
-                  {#each possibleMatches as match}
-                    <div class="bg-white p-4 rounded border border-outline/50 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between mb-2">
-                      <div>
-                        <p class="font-bold text-charcoal">Missing report: {match.post.full_name}</p>
-                        <p class="text-sm text-gray-600">Reported on {new Date(match.post.last_seen_date).toLocaleDateString('en-IN')} · {match.post.last_seen_location}</p>
-                        <p class="text-xs font-semibold text-functional-amber mt-1">Details compatibility points: {match.score}</p>
+                <div class="mt-4 border-t border-outline bg-amber-50/50 -mx-6 -mb-6 px-4 py-3">
+                  <h4 class="mb-2 text-sm font-semibold text-charcoal">Possible matches</h4>
+                  {#each possibleMatches as match (match.post.id)}
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline/60 py-2 first:border-0">
+                      <div class="min-w-0 text-sm">
+                        <p class="font-semibold text-charcoal">{match.post.full_name}</p>
+                        <p class="text-xs text-gray-600">{new Date(match.post.last_seen_date).toLocaleDateString('en-IN')} · {match.post.last_seen_location} · {match.score} points</p>
                       </div>
-                      <div class="flex shrink-0 flex-wrap gap-2"><a href={`/post/${match.post.id}`} class="text-sm font-medium underline">View Possible Match</a><a href={`/chat?missing=${match.post.id}&found=${post.id}`} class="rounded bg-charcoal px-4 py-2 text-sm font-medium text-white">Open secure chat</a></div>
+                      <div class="flex shrink-0 gap-3 text-xs font-semibold">
+                        <a href={`/post/${match.post.id}`} class="underline">View</a>
+                        <a href={`/chat?missing=${match.post.id}&found=${post.id}`} class="underline">Chat</a>
+                      </div>
                     </div>
                   {/each}
-                  <p class="text-xs text-gray-500 mt-2">A possible match is only a lead, not confirmation of identity.</p>
                 </div>
               {/if}
             </div>
