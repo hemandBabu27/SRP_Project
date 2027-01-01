@@ -166,7 +166,8 @@
 
     <div class="flex flex-col gap-1.5 w-full">
       <label for="image" class="text-sm font-medium text-charcoal">{t('recentPhoto')}</label>
-      <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-paper file:text-charcoal hover:file:bg-outline/20" />
+      <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+      <label for="image" class="inline-flex w-fit cursor-pointer rounded-md border border-outline bg-paper px-4 py-2 text-sm font-medium text-charcoal hover:bg-outline/20">{t('chooseFile')}</label>
       <p class="text-xs text-gray-500">{t('imageTypes')}</p>
     </div>
 
