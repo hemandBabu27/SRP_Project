@@ -14,7 +14,7 @@
       last_seen_location: string;
       description: string;
       image_url?: string;
-      status: 'ACTIVE' | t('resolved');
+      status: 'ACTIVE' | 'RESOLVED';
     };
   }
 
@@ -28,7 +28,7 @@
     : (isMissing ? 'bg-functional-amber text-white' : 'bg-charcoal text-white'));
     
   let statusLabel = $derived(isResolved 
-    ? 'RESOLVED' 
+    ? t('resolved') 
     : (isMissing ? t('activeSearch') : t('foundPerson')));
 
     const formatMeasurement = (value: string | null | undefined, unit: 'cm' | 'kg') => {
@@ -107,7 +107,7 @@
         {post.description}
       </p>
       <a href={`/post/${post.id}`} class="text-sm font-semibold text-charcoal hover:underline mt-2 inline-block">
-        View Full Details &rarr;
+        {t('viewCase')} &rarr;
       </a>
     </div>
   </div>
