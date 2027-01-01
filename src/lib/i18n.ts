@@ -6,6 +6,9 @@ export const languageOptions: { value: Language; label: string }[] = [
 ];
 
 const en = {
+  flowLabel:"TRACE FLOW",
+  networkLabel:"CONNECTED RESPONSE NETWORK",
+  stakeholderFlow:"Information and coordination flow through TRACE, with appropriate verification by authorised responders.",
   about:"About TRACE",
   aboutIntro:"A community-powered platform that helps people report missing persons, share found-person information and connect the right stakeholders for safe reunification.",
   howItWorks:"How TRACE works",
@@ -46,6 +49,9 @@ const en = {
   reviewTitle:'Authorized Case Review', reviewHelp:'Compare one missing report with one found report using private, consented photographs and report details.', missingReport:'Missing-person report', foundReport:'Found-person report', selectMissing:'Select a missing report', selectFound:'Select a found report', compare:'Run hybrid comparison', comparing:'Comparing private images…', loadActive:'Loading active cases…', reviewPriority:'Review priority', faceSimilarity:'Face similarity', faceThreshold:'Face screening threshold', detailsPoints:'Details compatibility points', pendingReview:'This is a pending review lead; it does not confirm identity or replace an authorized human investigation.', signInReviewer:'Sign in with an authorized reviewer account.'
 };
 const ml = {
+  flowLabel:"TRACE പ്രവർത്തനരീതി",
+  networkLabel:"ഏകോപിത പ്രതികരണ ശൃംഖല",
+  stakeholderFlow:"വിവരങ്ങളും ഏകോപനവും TRACE വഴി കൈമാറുന്നു; അംഗീകൃത ഉദ്യോഗസ്ഥർ ആവശ്യമായ പരിശോധന നടത്തുന്നു.",
   about:"TRACEയെക്കുറിച്ച്",
   aboutIntro:"കാണാതായവരെ റിപ്പോർട്ട് ചെയ്യാനും കണ്ടെത്തിയവരെക്കുറിച്ചുള്ള വിവരങ്ങൾ പങ്കിടാനും സുരക്ഷിതമായ പുനഃസംഗമത്തിനായി ബന്ധപ്പെട്ടവരെ ബന്ധിപ്പിക്കാനും സഹായിക്കുന്ന കമ്മ്യൂണിറ്റി പ്ലാറ്റ്‌ഫോം.",
   howItWorks:"TRACE എങ്ങനെ പ്രവർത്തിക്കുന്നു",
@@ -86,6 +92,9 @@ const ml = {
   reviewTitle:'അധികൃത കേസ് പരിശോധന', reviewHelp:'സ്വകാര്യ സമ്മതമുള്ള ഫോട്ടോകളും റിപ്പോർട്ട് വിവരങ്ങളും ഉപയോഗിച്ച് കാണാതായതും കണ്ടെത്തിയതുമായ റിപ്പോർട്ടുകൾ താരതമ്യം ചെയ്യുക.', missingReport:'കാണാതായ വ്യക്തിയുടെ റിപ്പോർട്ട്', foundReport:'കണ്ടെത്തിയ വ്യക്തിയുടെ റിപ്പോർട്ട്', selectMissing:'കാണാതായ റിപ്പോർട്ട് തിരഞ്ഞെടുക്കുക', selectFound:'കണ്ടെത്തിയ റിപ്പോർട്ട് തിരഞ്ഞെടുക്കുക', compare:'സംയോജിത താരതമ്യം നടത്തുക', comparing:'സ്വകാര്യ ചിത്രങ്ങൾ താരതമ്യം ചെയ്യുന്നു…', loadActive:'സജീവ കേസുകൾ ലോഡ് ചെയ്യുന്നു…', reviewPriority:'പരിശോധന മുൻഗണന', faceSimilarity:'മുഖ സാമ്യം', faceThreshold:'മുഖ പരിശോധന പരിധി', detailsPoints:'വിവര പൊരുത്ത പോയിന്റുകൾ', pendingReview:'ഇത് പരിശോധനയ്ക്കുള്ള സൂചന മാത്രമാണ്; വ്യക്തിത്വം സ്ഥിരീകരിക്കുന്നതല്ല, മനുഷ്യ അന്വേഷണത്തിന് പകരവുമല്ല.', signInReviewer:'അംഗീകൃത പരിശോധനാ അക്കൗണ്ട് ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യുക.'
 };
 const hi = {
+  flowLabel:"TRACE कार्यप्रवाह",
+  networkLabel:"समन्वित प्रतिक्रिया नेटवर्क",
+  stakeholderFlow:"जानकारी और समन्वय TRACE के माध्यम से साझा होते हैं; अधिकृत अधिकारी आवश्यक सत्यापन करते हैं।",
   about:"TRACE के बारे में",
   aboutIntro:"समुदाय-आधारित मंच जो गुमशुदा व्यक्तियों की रिपोर्ट, मिले हुए व्यक्तियों की जानकारी और सुरक्षित पुनर्मिलन के लिए संबंधित लोगों को जोड़ता है।",
   howItWorks:"TRACE कैसे काम करता है",
@@ -126,6 +135,9 @@ const hi = {
   reviewTitle:'अधिकृत केस समीक्षा', reviewHelp:'निजी सहमति वाली तस्वीरों और रिपोर्ट विवरण से एक लापता और एक मिले हुए व्यक्ति की रिपोर्ट की तुलना करें।', missingReport:'लापता व्यक्ति की रिपोर्ट', foundReport:'मिले हुए व्यक्ति की रिपोर्ट', selectMissing:'लापता रिपोर्ट चुनें', selectFound:'मिले हुए व्यक्ति की रिपोर्ट चुनें', compare:'संयुक्त तुलना चलाएँ', comparing:'निजी तस्वीरों की तुलना हो रही है…', loadActive:'सक्रिय मामले लोड हो रहे हैं…', reviewPriority:'समीक्षा प्राथमिकता', faceSimilarity:'चेहरे की समानता', faceThreshold:'चेहरा जाँच सीमा', detailsPoints:'विवरण मिलान अंक', pendingReview:'यह केवल मानवीय समीक्षा के लिए संकेत है; यह पहचान की पुष्टि नहीं करता और अधिकृत जाँच का विकल्प नहीं है।', signInReviewer:'अधिकृत समीक्षक खाते से लॉग इन करें।'
 };
 const ta = {
+  flowLabel:"TRACE செயல்முறை",
+  networkLabel:"ஒருங்கிணைந்த பதில் வலையமைப்பு",
+  stakeholderFlow:"தகவல்களும் ஒருங்கிணைப்பும் TRACE வழியாகப் பகிரப்படுகின்றன; அங்கீகரிக்கப்பட்ட அதிகாரிகள் தேவையான சரிபார்ப்பை மேற்கொள்கிறார்கள்.",
   about:"TRACE பற்றி",
   aboutIntro:"காணாமல் போனவர்களைப் புகாரளிக்கவும், கண்டுபிடிக்கப்பட்டவர்களின் தகவலைப் பகிரவும், பாதுகாப்பான குடும்பச் சேர்க்கைக்காக தொடர்புடையவர்களை இணைக்கவும் உதவும் சமூகத் தளம்.",
   howItWorks:"TRACE செயல்படும் முறை",
@@ -166,6 +178,9 @@ const ta = {
   reviewTitle:'அங்கீகரிக்கப்பட்ட வழக்கு ஆய்வு', reviewHelp:'தனிப்பட்ட ஒப்புதல் பெற்ற புகைப்படங்கள் மற்றும் புகார் விவரங்களைப் பயன்படுத்தி காணாமல் போனவர் மற்றும் கண்டுபிடிக்கப்பட்டவர் புகார்களை ஒப்பிடவும்.', missingReport:'காணாமல் போனவர் புகார்', foundReport:'கண்டுபிடிக்கப்பட்டவர் புகார்', selectMissing:'காணாமல் போனவர் புகாரைத் தேர்ந்தெடுக்கவும்', selectFound:'கண்டுபிடிக்கப்பட்டவர் புகாரைத் தேர்ந்தெடுக்கவும்', compare:'ஒருங்கிணைந்த ஒப்பீட்டை இயக்கவும்', comparing:'தனிப்பட்ட படங்கள் ஒப்பிடப்படுகின்றன…', loadActive:'செயலில் உள்ள வழக்குகள் ஏற்றப்படுகின்றன…', reviewPriority:'ஆய்வு முன்னுரிமை', faceSimilarity:'முக ஒற்றுமை', faceThreshold:'முகச் சோதனை வரம்பு', detailsPoints:'விவரப் பொருத்த மதிப்பெண்', pendingReview:'இது மனித ஆய்வுக்கான தடயம் மட்டுமே; அடையாளத்தை உறுதிப்படுத்தாது, அங்கீகரிக்கப்பட்ட விசாரணைக்கு மாற்றாகாது.', signInReviewer:'அங்கீகரிக்கப்பட்ட ஆய்வாளர் கணக்கில் உள்நுழையவும்.'
 };
 const kn = {
+  flowLabel:"TRACE ಕಾರ್ಯಪ್ರವಾಹ",
+  networkLabel:"ಸಂಯೋಜಿತ ಪ್ರತಿಕ್ರಿಯೆ ಜಾಲ",
+  stakeholderFlow:"ಮಾಹಿತಿ ಮತ್ತು ಸಮನ್ವಯ TRACE ಮೂಲಕ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ; ಅಧಿಕೃತ ಅಧಿಕಾರಿಗಳು ಅಗತ್ಯ ಪರಿಶೀಲನೆ ನಡೆಸುತ್ತಾರೆ.",
   about:"TRACE ಬಗ್ಗೆ",
   aboutIntro:"ಕಾಣೆಯಾದವರನ್ನು ವರದಿ ಮಾಡಲು, ಪತ್ತೆಯಾದವರ ಮಾಹಿತಿಯನ್ನು ಹಂಚಿಕೊಳ್ಳಲು ಮತ್ತು ಸುರಕ್ಷಿತ ಮರುಸೇರ್ಪಡೆಗಾಗಿ ಸಂಬಂಧಿತವರನ್ನು ಸಂಪರ್ಕಿಸಲು ನೆರವಾಗುವ ಸಮುದಾಯ ವೇದಿಕೆ.",
   howItWorks:"TRACE ಕಾರ್ಯವಿಧಾನ",
@@ -206,6 +221,9 @@ const kn = {
   reviewTitle:'ಅಧಿಕೃತ ಪ್ರಕರಣ ಪರಿಶೀಲನೆ', reviewHelp:'ಖಾಸಗಿ ಒಪ್ಪಿಗೆ ಪಡೆದ ಚಿತ್ರಗಳು ಮತ್ತು ವರದಿ ವಿವರಗಳಿಂದ ಕಾಣೆಯಾದ ಹಾಗೂ ಪತ್ತೆಯಾದ ವರದಿಗಳನ್ನು ಹೋಲಿಸಿ.', missingReport:'ಕಾಣೆಯಾದ ವ್ಯಕ್ತಿಯ ವರದಿ', foundReport:'ಪತ್ತೆಯಾದ ವ್ಯಕ್ತಿಯ ವರದಿ', selectMissing:'ಕಾಣೆಯಾದ ವರದಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ', selectFound:'ಪತ್ತೆಯಾದ ವರದಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ', compare:'ಸಂಯುಕ್ತ ಹೋಲಿಕೆ ನಡೆಸಿ', comparing:'ಖಾಸಗಿ ಚಿತ್ರಗಳನ್ನು ಹೋಲಿಸಲಾಗುತ್ತಿದೆ…', loadActive:'ಸಕ್ರಿಯ ಪ್ರಕರಣಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ…', reviewPriority:'ಪರಿಶೀಲನೆ ಆದ್ಯತೆ', faceSimilarity:'ಮುಖದ ಸಾಮ್ಯತೆ', faceThreshold:'ಮುಖ ಪರಿಶೀಲನೆ ಮಿತಿ', detailsPoints:'ವಿವರ ಹೊಂದಾಣಿಕೆ ಅಂಕಗಳು', pendingReview:'ಇದು ಮಾನವ ಪರಿಶೀಲನೆಗೆ ಸುಳಿವು ಮಾತ್ರ; ಗುರುತನ್ನು ದೃಢಪಡಿಸುವುದಿಲ್ಲ ಅಥವಾ ಅಧಿಕೃತ ತನಿಖೆಗೆ ಬದಲಿಯಾಗುವುದಿಲ್ಲ.', signInReviewer:'ಅಧಿಕೃತ ಪರಿಶೀಲಕರ ಖಾತೆಯಿಂದ ಲಾಗಿನ್ ಆಗಿ.'
 };
 const te = {
+  flowLabel:"TRACE పని విధానం",
+  networkLabel:"సమన్వయ స్పందన నెట్‌వర్క్",
+  stakeholderFlow:"సమాచారం మరియు సమన్వయం TRACE ద్వారా పంచబడతాయి; అధీకృత అధికారులు అవసరమైన ధృవీకరణ చేస్తారు.",
   about:"TRACE గురించి",
   aboutIntro:"తప్పిపోయిన వ్యక్తుల నివేదికలు ఇవ్వడానికి, దొరికిన వ్యక్తుల సమాచారాన్ని పంచుకోవడానికి, సురక్షితంగా కుటుంబాలతో కలపడానికి సంబంధిత వారిని అనుసంధానించే సమాజ వేదిక.",
   howItWorks:"TRACE ఎలా పనిచేస్తుంది",
