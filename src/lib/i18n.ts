@@ -96,5 +96,5 @@ export function exactWordMatch(query: string, text: string): boolean {
   const normalize = (value: string) => value.normalize('NFC').toLocaleLowerCase().trim().replace(/\s+/gu, ' ');
   const q = normalize(query);
   if (!q) return false;
-  return normalize(text).split(/[\s.,!?;:()[\\]{}"'“”‘’/\-]+/u).filter(Boolean).includes(q);
+  return normalize(text).split(/[\s.,!?;:()[\]{}"'“”‘’/\-]+/u).filter(Boolean).includes(q);
 }
