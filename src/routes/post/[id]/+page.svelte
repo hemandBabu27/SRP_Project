@@ -81,18 +81,18 @@
 					<span>{post.age} {t('yearsOld')}</span>
 				</div>
 				<div class="flex items-center text-charcoal">
-					<span class="font-bold w-24"{t('heightLabel')}:</span>
+					<span class="font-bold w-24">{t('heightLabel')}:</span>
 					<span>{formatMeasurement(post.height, 'cm')}</span>
 				</div>
 				<div class="flex items-center text-charcoal">
-					<span class="font-bold w-24"{t('weightLabel')}:</span>
+					<span class="font-bold w-24">{t('weightLabel')}:</span>
 					<span>{formatMeasurement(post.weight, 'kg')}</span>
 				</div>
 			</div>
 
 			<div class="bg-paper p-4 rounded-md mb-8 border border-outline">
 				<h3 class="font-bold text-charcoal mb-3 uppercase tracking-wider text-sm flex items-center">
-					<Clock class="w-4 h-4 mr-2" /> Last Known Details
+					<Clock class="w-4 h-4 mr-2" /> {t('lastKnown')}
 				</h3>
 				<div class="space-y-3">
 					<div class="flex items-start text-charcoal">
@@ -121,7 +121,7 @@
 
 			<div class="mt-8 pt-6 border-t border-outline">
 				<p class="text-sm text-gray-500 flex items-center">
-					<Phone class="w-4 h-4 mr-2" /> If you have information, please contact local authorities immediately.
+					<Phone class="w-4 h-4 mr-2" /> {t('contactAuthorities')}
 				</p>
 			</div>
 		</div>
