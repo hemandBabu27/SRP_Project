@@ -75,7 +75,7 @@
         allMissingPosts = missingResult.data as Post[];
       }
       await loadPossibleMatches();
-      await loadOwnPhotos(ownResult.data as Post[] ?? []);
+      await loadOwnPhotos((ownResult.data ?? []) as Post[]);
       matchChannel = supabase.channel('trace-possible-match-alerts')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'trace_possible_matches' }, () => {
           void loadPossibleMatches();
@@ -265,6 +265,7 @@
             <div class="bg-white rounded-lg border {topMatch ? 'border-functional-amber' : 'border-outline'} overflow-hidden shadow-sm relative">
               <!-- Header info -->
               <div class="p-6">
+                {#if ownPhotoUrls[post.id]}<img src={ownPhotoUrls[post.id]} alt="Your uploaded case photo" class="mb-4 max-h-64 rounded-md object-contain" />{/if}
                 <div class="flex justify-between items-start mb-4">
                   <div>
                     <h3 class="text-xl font-bold text-charcoal">{post.full_name}</h3>
@@ -324,6 +325,7 @@
           {#each myFoundPosts as post (post.id)}
             {@const possibleMatches = matchesByFoundPostId.get(post.id) || []}
             <div class="bg-white rounded-lg border border-outline overflow-hidden shadow-sm p-6 relative">
+              {#if ownPhotoUrls[post.id]}<img src={ownPhotoUrls[post.id]} alt="Your uploaded case photo" class="mb-4 max-h-64 rounded-md object-contain" />{/if}
               <div class="mb-4">
                 <h3 class="text-xl font-bold text-charcoal">{post.full_name}</h3>
                 <p class="text-sm text-gray-500">{t('reportedFound')} • {t('status')}: {post.status}</p>
