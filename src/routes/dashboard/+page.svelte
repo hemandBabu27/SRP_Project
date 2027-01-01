@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { supabase } from '$lib/supabaseClient';
   import Button from '$lib/components/Button.svelte';
   import { findMatchesForMissing, MIN_MATCH_PERCENTAGE, type Post, type MatchResult } from '$lib/matchFinder';
@@ -13,6 +13,11 @@
   let user: any = $state(null);
   
   let currentTab: 'MISSING' | 'FOUND' = $state('MISSING');
+  let possibleMatchRows: any[] = $state([]);
+  let ownPhotoUrls: Record<string, string> = $state({});
+  let sharedDetails: Record<string, { post: any; photoUrl: string }> = $state({});
+  let matchActionBusy = $state('');
+  let matchChannel: any = null;
 
   let myMissingPosts = $derived(posts.filter(p => p.post_type === 'MISSING'));
   let myFoundPosts = $derived(posts.filter(p => p.post_type === 'FOUND'));
@@ -69,6 +74,12 @@
       if (!missingResult.error && missingResult.data) {
         allMissingPosts = missingResult.data as Post[];
       }
+      await loadPossibleMatches();
+      await loadOwnPhotos(ownResult.data as Post[] ?? []);
+      matchChannel = supabase.channel('trace-possible-match-alerts')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'trace_possible_matches' }, () => {
+          void loadPossibleMatches();
+        }).subscribe();
     } catch (error) {
       console.error('Dashboard retrieval failed:', error);
     } finally {
@@ -76,6 +87,69 @@
     }
   });
   
+  async function loadPossibleMatches() {
+    if (!user?.id) return;
+    const { data, error } = await supabase
+      .from('trace_possible_matches')
+      .select('id,missing_post_id,found_post_id,missing_reporter_id,found_reporter_id,match_percentage,missing_share_approved,found_share_approved,rejected,created_at')
+      .or(`missing_reporter_id.eq.${user.id},found_reporter_id.eq.${user.id}`)
+      .eq('rejected', false)
+      .order('created_at', { ascending: false });
+    if (!error && data) possibleMatchRows = data;
+  }
+
+  async function loadOwnPhotos(reportPosts: Post[]) {
+    const urls: Record<string, string> = {};
+    for (const post of reportPosts) {
+      const { data: path } = await supabase.rpc('get_my_trace_photo_path', { p_post_id: post.id });
+      if (path) {
+        const { data } = await supabase.storage.from('case-evidence').createSignedUrl(path, 900);
+        if (data?.signedUrl) urls[post.id] = data.signedUrl;
+      }
+    }
+    ownPhotoUrls = urls;
+  }
+
+  async function approveMatchSharing(matchId: string, approve: boolean) {
+    matchActionBusy = matchId;
+    try {
+      const { error } = await supabase.rpc('respond_to_trace_match', {
+        p_match_id: matchId,
+        p_approve: approve
+      });
+      if (error) throw error;
+      await loadPossibleMatches();
+      const row = possibleMatchRows.find(item => item.id === matchId);
+      if (row?.missing_share_approved && row?.found_share_approved) {
+        await loadSharedMatchDetails(matchId);
+      }
+    } catch (e) {
+      alert(e instanceof Error ? e.message : 'Sharing preference could not be saved.');
+    } finally {
+      matchActionBusy = '';
+    }
+  }
+
+  async function loadSharedMatchDetails(matchId: string) {
+    const { data, error } = await supabase.rpc('get_trace_shared_match_details', { p_match_id: matchId });
+    if (error || !data) {
+      alert(error?.message ?? 'Shared details are not available yet.');
+      return;
+    }
+    const row = possibleMatchRows.find(item => item.id === matchId);
+    const counterpart = row?.missing_reporter_id === user?.id ? data.found : data.missing;
+    let photoUrl = '';
+    if (counterpart?.private_evidence_path) {
+      const { data: signed } = await supabase.storage.from('case-evidence').createSignedUrl(counterpart.private_evidence_path, 900);
+      photoUrl = signed?.signedUrl ?? '';
+    }
+    sharedDetails = { ...sharedDetails, [matchId]: { post: counterpart, photoUrl } };
+  }
+
+  onDestroy(() => {
+    if (matchChannel) void supabase.removeChannel(matchChannel);
+  });
+
   const handleDelete = async (id: string) => {
     if (!confirm(t('deleteConfirm'))) return;
     const { error } = await supabase.from('posts').delete().eq('id', id).eq('user_id', user.id);
@@ -134,6 +208,51 @@
     </div>
   {:else}
     
+    {#if possibleMatchRows.length > 0}
+      <section class="rounded-lg border border-outline bg-white p-5 shadow-sm">
+        <h2 class="text-lg font-semibold text-charcoal">Instant possible matches</h2>
+        <p class="mt-1 text-sm text-gray-600">TRACE checks new reports automatically. Photos and private details are shared only after both reporters approve.</p>
+        <div class="mt-3 space-y-3">
+          {#each possibleMatchRows as match (match.id)}
+            {@const counterpart = [...allFoundPosts, ...allMissingPosts].find(item => item.id === (match.missing_reporter_id === user.id ? match.found_post_id : match.missing_post_id))}
+            {@const myApproved = match.missing_reporter_id === user.id ? match.missing_share_approved : match.found_share_approved}
+            <div class="rounded-md border border-outline p-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="font-semibold text-charcoal">{counterpart?.full_name ?? 'Possible matching report'}</p>
+                  <p class="text-xs text-gray-500">{match.match_percentage}% details match</p>
+                </div>
+                <span class="text-xs text-gray-600">{match.missing_share_approved && match.found_share_approved ? 'Sharing approved by both' : myApproved ? 'Waiting for the other reporter' : 'Your approval needed'}</span>
+              </div>
+              {#if match.missing_share_approved && match.found_share_approved}
+                {#if sharedDetails[match.id]}
+                  <div class="mt-3 border-t border-outline pt-3">
+                    <p class="text-sm font-semibold text-charcoal">Shared report details</p>
+                    {#if sharedDetails[match.id].photoUrl}
+                      <img src={sharedDetails[match.id].photoUrl} alt="Photo shared after both reporters approved" class="mt-2 max-h-64 rounded-md object-contain" />
+                    {/if}
+                    <p class="mt-2 text-sm text-charcoal">{sharedDetails[match.id].post?.description}</p>
+                    <p class="mt-1 text-xs text-gray-600">{sharedDetails[match.id].post?.last_seen_location}</p>
+                  </div>
+                {:else}
+                  <button class="mt-3 rounded-md bg-charcoal px-3 py-2 text-sm font-semibold text-white" onclick={() => loadSharedMatchDetails(match.id)}>View mutually shared details</button>
+                {/if}
+              {:else}
+                <div class="mt-3 flex flex-wrap gap-2">
+                  {#if !myApproved}
+                    <button disabled={matchActionBusy === match.id} class="rounded-md bg-charcoal px-3 py-2 text-sm font-semibold text-white disabled:opacity-50" onclick={() => approveMatchSharing(match.id, true)}>{matchActionBusy === match.id ? 'Saving…' : 'Approve photo and details sharing'}</button>
+                  {:else}
+                    <span class="rounded-md bg-paper px-3 py-2 text-sm text-gray-600">You approved. Waiting for the other reporter.</span>
+                  {/if}
+                  <button disabled={matchActionBusy === match.id} class="rounded-md border border-outline px-3 py-2 text-sm font-medium text-charcoal disabled:opacity-50" onclick={() => approveMatchSharing(match.id, false)}>Decline</button>
+                </div>
+              {/if}
+            </div>
+          {/each}
+        </div>
+      </section>
+    {/if}
+
     <!-- MISSING TAB -->
     {#if currentTab === 'MISSING'}
       {#if myMissingPosts.length > 0}
