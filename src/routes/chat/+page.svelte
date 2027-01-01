@@ -86,7 +86,7 @@
       {/if}
       {#each messages as message (message.id)}
         <div class="flex {message.senderId === userId ? 'justify-end' : 'justify-start'}">
-          <div class="max-w-[85%] rounded-lg px-3 py-2 {message.senderId === userId ? 'bg-charcoal text-white' : 'border border-outline bg-white text-charcoal'}">
+          <div class="max-w-[85%] rounded-lg border border-outline px-3 py-2 shadow-sm {message.senderId === userId ? 'bg-white text-charcoal' : 'bg-gray-100 text-charcoal'}">
             <p class="whitespace-pre-wrap break-words text-sm">{message.text}</p>
             <p class="mt-1 text-right text-[10px] opacity-70">{new Date(message.createdAt).toLocaleString('en-IN')}</p>
           </div>
