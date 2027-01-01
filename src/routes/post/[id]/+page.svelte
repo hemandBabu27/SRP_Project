@@ -77,8 +77,8 @@
 
 			<div class="space-y-4 mb-8">
 				<div class="flex items-center text-charcoal">
-					<span class="font-bold w-24"{t('ageLabel')}:</span>
-					<span>{post.age} years old</span>
+					<span class="font-bold w-24">{t('ageLabel')}:</span>
+					<span>{post.age} {t('yearsOld')}</span>
 				</div>
 				<div class="flex items-center text-charcoal">
 					<span class="font-bold w-24"{t('heightLabel')}:</span>
