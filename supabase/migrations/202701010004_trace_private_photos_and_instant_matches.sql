@@ -135,9 +135,10 @@ declare
   signal_count integer;
   score integer;
 begin
+  delete from public.trace_possible_matches
+  where missing_post_id = new.id or found_post_id = new.id;
+
   if new.status <> 'ACTIVE' then
-    delete from public.trace_possible_matches
-    where missing_post_id = new.id or found_post_id = new.id;
     return new;
   end if;
 
