@@ -3,6 +3,7 @@
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { supabase } from '$lib/supabaseClient';
+  import { t } from '$lib/language.svelte';
 
   let loading = $state(true);
   let saving = $state(false);
@@ -64,14 +65,14 @@
     if (!post) return;
     const isoDate = toISO(date);
     if (!isoDate) {
-      errorMessage = 'Enter a valid date in DD/MM/YYYY format.';
+      errorMessage = t('validDate');
       return;
     }
     saving = true;
     errorMessage = '';
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      errorMessage = 'Your session has expired. Please log in again.';
+      errorMessage = t('sessionExpired');
       saving = false;
       return;
     }
@@ -97,29 +98,29 @@
 
 <div class="max-w-2xl mx-auto bg-white p-6 sm:p-8 rounded-lg border border-outline shadow-sm">
   <h1 class="text-2xl font-bold text-charcoal mb-2">Edit {post?.post_type === 'MISSING' ? 'Missing' : 'Found'} Report</h1>
-  <p class="text-sm text-gray-600 mb-6">Update the information in your report.</p>
+  <p class="text-sm text-gray-600 mb-6">{t('updateReport')}</p>
   {#if loading}
-    <p class="text-gray-500 py-8 text-center">Loading report...</p>
+    <p class="text-gray-500 py-8 text-center">{t('loadingReport')}</p>
   {:else if errorMessage && !post}
     <div class="bg-red-50 text-red-800 rounded p-3">{errorMessage}</div>
   {:else if post}
     <form onsubmit={save} class="space-y-4">
       <div>
-        <label class="block text-sm font-medium mb-1" for="full-name">Full Name</label>
+        <label class="block text-sm font-medium mb-1" for="full-name"{t('fullName')}</label>
         <input id="full-name" bind:value={fullName} required class="w-full rounded-md border border-outline p-3" />
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div><label class="block text-sm font-medium mb-1" for="age">Age</label><input id="age" type="number" min="0" bind:value={age} required class="w-full rounded-md border border-outline p-3" /></div>
-        <div><label class="block text-sm font-medium mb-1" for="height">Height (cm)</label><input id="height" bind:value={height} class="w-full rounded-md border border-outline p-3" /></div>
-        <div><label class="block text-sm font-medium mb-1" for="weight">Weight (kg)</label><input id="weight" bind:value={weight} class="w-full rounded-md border border-outline p-3" /></div>
+        <div><label class="block text-sm font-medium mb-1" for="age"{t('ageLabel')}</label><input id="age" type="number" min="0" bind:value={age} required class="w-full rounded-md border border-outline p-3" /></div>
+        <div><label class="block text-sm font-medium mb-1" for="height"{t('height')}</label><input id="height" bind:value={height} class="w-full rounded-md border border-outline p-3" /></div>
+        <div><label class="block text-sm font-medium mb-1" for="weight"{t('weight')}</label><input id="weight" bind:value={weight} class="w-full rounded-md border border-outline p-3" /></div>
         <div><label class="block text-sm font-medium mb-1" for="date">Date (DD/MM/YYYY)</label><input id="date" value={date} oninput={formatDate} inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" required class="w-full rounded-md border border-outline p-3" /></div>
       </div>
-      <div><label class="block text-sm font-medium mb-1" for="location">Location</label><input id="location" bind:value={location} required class="w-full rounded-md border border-outline p-3" /></div>
-      <div><label class="block text-sm font-medium mb-1" for="description">Description</label><textarea id="description" bind:value={description} rows="5" required class="w-full rounded-md border border-outline p-3"></textarea></div>
+      <div><label class="block text-sm font-medium mb-1" for="location"{t('location')}</label><input id="location" bind:value={location} required class="w-full rounded-md border border-outline p-3" /></div>
+      <div><label class="block text-sm font-medium mb-1" for="description"{t('description')}</label><textarea id="description" bind:value={description} rows="5" required class="w-full rounded-md border border-outline p-3"></textarea></div>
       {#if errorMessage}<div class="bg-red-50 text-red-800 rounded p-3 text-sm">{errorMessage}</div>{/if}
       <div class="flex gap-3">
-        <button type="submit" disabled={saving} class="rounded-md bg-charcoal text-white px-5 py-2.5 font-medium disabled:opacity-50">{saving ? 'Saving...' : 'Save Changes'}</button>
-        <button type="button" onclick={() => goto('/dashboard')} class="rounded-md border border-outline px-5 py-2.5">Cancel</button>
+        <button type="submit" disabled={saving} class="rounded-md bg-charcoal text-white px-5 py-2.5 font-medium disabled:opacity-50">{saving ? t('saving') : t('saveChanges')}</button>
+        <button type="button" onclick={() => goto('/dashboard')} class="rounded-md border border-outline px-5 py-2.5">{t('cancel')}</button>
       </div>
     </form>
   {/if}
