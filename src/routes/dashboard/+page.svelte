@@ -74,8 +74,9 @@
       if (!missingResult.error && missingResult.data) {
         allMissingPosts = missingResult.data as Post[];
       }
+      // Keep the dashboard interactive while private photo URLs resolve in parallel.
+      void loadOwnPhotos((ownResult.data ?? []) as Post[]);
       await loadPossibleMatches();
-      await loadOwnPhotos((ownResult.data ?? []) as Post[]);
       matchChannel = supabase.channel('trace-possible-match-alerts')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'trace_possible_matches' }, () => {
           void loadPossibleMatches();
@@ -99,15 +100,13 @@
   }
 
   async function loadOwnPhotos(reportPosts: Post[]) {
-    const urls: Record<string, string> = {};
-    for (const post of reportPosts) {
-      const { data: path } = await supabase.rpc('get_my_trace_photo_path', { p_post_id: post.id });
-      if (path) {
-        const { data } = await supabase.storage.from('case-evidence').createSignedUrl(path, 900);
-        if (data?.signedUrl) urls[post.id] = data.signedUrl;
-      }
-    }
-    ownPhotoUrls = urls;
+    const entries = await Promise.all(reportPosts.map(async post => {
+      const { data: path, error } = await supabase.rpc('get_my_trace_photo_path', { p_post_id: post.id });
+      if (error || !path) return null;
+      const { data, error: signedError } = await supabase.storage.from('case-evidence').createSignedUrl(path, 900);
+      return signedError || !data?.signedUrl ? null : [post.id, data.signedUrl] as const;
+    }));
+    ownPhotoUrls = Object.fromEntries(entries.filter((entry): entry is readonly [string, string] => entry !== null));
   }
 
   async function approveMatchSharing(matchId: string, approve: boolean) {
