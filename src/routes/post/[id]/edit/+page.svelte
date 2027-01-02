@@ -4,6 +4,7 @@
   import { goto } from '$app/navigation';
   import { supabase } from '$lib/supabaseClient';
   import { t } from '$lib/language.svelte';
+  import { prepareTraceImage } from '$lib/traceImage';
 
   let loading = $state(true);
   let saving = $state(false);
@@ -16,6 +17,10 @@
   let date = $state('');
   let location = $state('');
   let description = $state('');
+  let currentPhotoUrl = $state('');
+  let selectedImage: File | null = $state(null);
+  let selectedImageName = $state('');
+  let photoPreviewUrl = $state('');
 
   onMount(async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -39,9 +44,31 @@
       date = [String(d.getDate()).padStart(2,'0'), String(d.getMonth()+1).padStart(2,'0'), d.getFullYear()].join('/');
       location = data.last_seen_location ?? '';
       description = data.description ?? '';
+      const { data: photoPath } = await supabase.rpc('get_my_trace_photo_path', { p_post_id: data.id });
+      if (photoPath) {
+        const { data: signed } = await supabase.storage.from('case-evidence').createSignedUrl(photoPath, 900);
+        currentPhotoUrl = signed?.signedUrl ?? '';
+      }
     }
     loading = false;
   });
+
+  function handlePhotoChange(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    selectedImage = input.files?.[0] ?? null;
+    selectedImageName = selectedImage?.name ?? '';
+    photoPreviewUrl = '';
+    if (selectedImage) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(selectedImage.type)) {
+        errorMessage = t('imageTypes');
+        selectedImage = null;
+        selectedImageName = '';
+        input.value = '';
+        return;
+      }
+      photoPreviewUrl = URL.createObjectURL(selectedImage);
+    }
+  }
 
   function formatDate(event: Event) {
     const input = event.currentTarget as HTMLInputElement;
@@ -76,6 +103,27 @@
       saving = false;
       return;
     }
+    let newEvidencePath: string | null = null;
+    if (selectedImage) {
+      if (selectedImage.size > 10 * 1024 * 1024) {
+        errorMessage = t('uploadLimit');
+        saving = false;
+        return;
+      }
+      try {
+        const optimized = await prepareTraceImage(selectedImage);
+        const fileName = crypto.randomUUID() + '.' + optimized.extension;
+        newEvidencePath = `${user.id}/${post.post_type === 'MISSING' ? 'missing' : 'found'}/${fileName}`;
+        const { error: uploadError } = await supabase.storage.from('case-evidence').upload(newEvidencePath, optimized.file, {
+          contentType: optimized.contentType, cacheControl: '31536000', upsert: false
+        });
+        if (uploadError) throw uploadError;
+      } catch (uploadError) {
+        errorMessage = t('uploadFailed') + (uploadError instanceof Error ? uploadError.message : String(uploadError));
+        saving = false;
+        return;
+      }
+    }
     const { error } = await supabase.from('posts').update({
       full_name: fullName.trim(),
       age: Number(age),
@@ -89,6 +137,12 @@
       errorMessage = error.message;
       saving = false;
       return;
+    }
+    if (newEvidencePath && post.face_processing_consent) {
+      void Promise.allSettled([
+        supabase.functions.invoke('extract-image-metadata', { body: { postId: post.id, storagePath: newEvidencePath } }),
+        supabase.functions.invoke('compare-case-images', { body: { postId: post.id } })
+      ]);
     }
     goto('/dashboard');
   }
@@ -117,6 +171,16 @@
       </div>
       <div><label class="block text-sm font-medium mb-1" for="location">{t('location')}</label><input id="location" bind:value={location} required class="w-full rounded-md border border-outline p-3" /></div>
       <div><label class="block text-sm font-medium mb-1" for="description">{t('description')}</label><textarea id="description" bind:value={description} rows="5" required class="w-full rounded-md border border-outline p-3"></textarea></div>
+      <div class="space-y-2">
+        <label class="block text-sm font-medium" for="case-photo">Update case photo</label>
+        {#if photoPreviewUrl || currentPhotoUrl}
+          <img src={photoPreviewUrl || currentPhotoUrl} alt="Case photo preview" class="h-44 w-36 rounded-md border border-outline bg-paper object-cover" />
+        {:else}
+          <p class="text-sm text-gray-500">No photo uploaded for this case.</p>
+        {/if}
+        <input id="case-photo" type="file" accept="image/jpeg,image/png,image/webp" onchange={handlePhotoChange} class="block w-full text-sm text-gray-600 file:mr-3 file:rounded-md file:border file:border-outline file:bg-paper file:px-3 file:py-2 file:text-sm file:font-medium" />
+        <p class="text-xs text-gray-500">{selectedImageName || 'Optional: choose a replacement photo (JPG, PNG or WebP; max 10 MB).'}</p>
+      </div>
       {#if errorMessage}<div class="bg-red-50 text-red-800 rounded p-3 text-sm">{errorMessage}</div>{/if}
       <div class="flex gap-3">
         <button type="submit" disabled={saving} class="rounded-md bg-charcoal text-white px-5 py-2.5 font-medium disabled:opacity-50">{saving ? t('saving') : t('saveChanges')}</button>
