@@ -6,6 +6,7 @@
   import Button from '$lib/components/Button.svelte';
   import Input from '$lib/components/Input.svelte';
   import LocationPicker from '$lib/components/LocationPicker.svelte';
+  import { prepareTraceImage } from '$lib/traceImage';
 
   let loading = $state(false);
   let userId = $state('');
@@ -87,13 +88,13 @@
         loading = false;
         return;
       }
-      const fileExt = image.type === 'image/png' ? 'png' : image.type === 'image/webp' ? 'webp' : 'jpg';
-      const fileName = crypto.randomUUID() + '.' + fileExt;
+      const optimized = await prepareTraceImage(image);
+      const fileName = crypto.randomUUID() + '.' + optimized.extension;
       const filePath = `${userId}/missing/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('case-evidence')
-        .upload(filePath, image, { contentType: image.type, cacheControl: '3600', upsert: false });
+        .upload(filePath, optimized.file, { contentType: optimized.contentType, cacheControl: '31536000', upsert: false });
       if (uploadError) {
         errorMessage = t('uploadFailed') + uploadError.message;
         loading = false;
@@ -127,18 +128,14 @@
       loading = false;
     } else {
       if (faceConsent && privateEvidencePath && createdPost?.id) {
-        const { error: metadataError } = await supabase.functions.invoke('extract-image-metadata', {
-          body: { postId: createdPost.id, storagePath: privateEvidencePath }
-        });
-        if (metadataError) console.warn('Image metadata extraction will need retry:', metadataError.message);
-      }
-      if (faceConsent && privateEvidencePath && createdPost?.id) {
-        // Start private face + detail screening immediately after report creation.
-        void supabase.functions.invoke('compare-case-images', {
-          body: { postId: createdPost.id }
-        }).then(({ error: matchError }) => {
-          if (matchError) console.warn('TRACE face matching needs attention:', matchError.message);
-        });
+        // Run both enrichment tasks in the background; never hold up report navigation.
+        void Promise.allSettled([
+          supabase.functions.invoke('extract-image-metadata', { body: { postId: createdPost.id, storagePath: privateEvidencePath } }),
+          supabase.functions.invoke('compare-case-images', { body: { postId: createdPost.id } })
+        ]).then(results => results.forEach(result => {
+          if (result.status === 'rejected') console.warn('TRACE background processing failed:', result.reason);
+          else if (result.value.error) console.warn('TRACE background processing needs attention:', result.value.error.message);
+        }));
       }
       goto('/dashboard');
     }
