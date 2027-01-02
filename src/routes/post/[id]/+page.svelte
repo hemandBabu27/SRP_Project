@@ -66,7 +66,7 @@
 	<div class="md:flex">
 		<div class="p-8 w-full flex flex-col">
 			<h1 class="text-4xl font-bold text-charcoal mb-6">{post.full_name}</h1>
-      {#if ownPhotoUrl}<img src={ownPhotoUrl} alt="Your uploaded case photo" class="mb-6 max-h-80 rounded-md object-contain" />{/if}
+      {#if ownPhotoUrl}<img src={ownPhotoUrl} alt="Your uploaded case photo" class="mb-6 h-32 w-24 shrink-0 rounded-md border border-outline bg-paper object-cover" />{/if}
 
 			<div class="space-y-4 mb-8">
 				<div class="flex items-center text-charcoal">
