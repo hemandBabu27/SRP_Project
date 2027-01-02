@@ -83,31 +83,29 @@ async function comparePair(admin: any, faceApiUrl: string, faceApiKey: string, m
   if (typeof result.cosine_similarity !== 'number' ||
       !['REVIEW_CANDIDATE','NO_REVIEW_FLAG'].includes(result.comparison)) return null;
 
+  // TRACE ranks review candidates; it does not decide whether two people are identical.
   const details = detailsCompatibility(missing,found);
-  const faceFlag = result.comparison === 'REVIEW_CANDIDATE';
-  const threshold = Number(result.review_threshold ?? 0.363);
-  // A screening compatibility score, not a probability or identity assertion.
-  const faceScore = Math.max(0,Math.min(100, faceFlag ? 70 + (result.cosine_similarity-threshold)*30/Math.max(0.01,1-threshold) : 0));
-  const combined = Math.round(faceFlag ? faceScore*0.65 + details.score*0.35 : details.score*0.35);
-  const priority = faceFlag ? (details.score >= 50 ? 'HIGHER_PRIORITY_REVIEW' : 'FACE_SIGNAL_DETAILS_CONFLICT') : 'DETAILS_SIGNAL_FACE_NOT_FLAGGED';
+  const photoScore = Math.max(0, Math.min(100, Math.round(result.cosine_similarity * 100)));
+  const combined = Math.round(photoScore * 0.6 + details.score * 0.4);
+  const priority = combined >= 75 ? 'HIGHER_PRIORITY_REVIEW' : combined >= 50 ? 'REVIEW' : 'LOWER_PRIORITY_REVIEW';
 
   const { error: reviewError } = await admin.from('face_match_reviews').insert({
     missing_post_id:missing.id, found_post_id:found.id, requested_by:requestedBy,
     cosine_similarity:result.cosine_similarity, review_threshold:threshold, result:result.comparison,
-    details_score:details.score, details_evidence:{coverage:details.coverage},
+    details_score:details.score, details_evidence:{coverage:details.coverage, photo_score:photoScore},
     hybrid_review_priority:priority, hybrid_score:combined
   });
   if (reviewError) throw reviewError;
 
-  if (faceFlag && combined >= 55) {
-    const { error } = await admin.from('trace_possible_matches').upsert({
-      missing_post_id:missing.id, found_post_id:found.id,
-      missing_reporter_id:missing.user_id, found_reporter_id:found.user_id,
-      match_percentage:combined, missing_share_approved:false, found_share_approved:false,
-      rejected:false, updated_at:new Date().toISOString()
-    }, {onConflict:'missing_post_id,found_post_id'});
-    if (error) throw error;
-  }
+  // Store every compared pair so the dashboard can rank candidates instead of hiding
+  // them behind a binary face-detection threshold.
+  const { error } = await admin.from('trace_possible_matches').upsert({
+    missing_post_id:missing.id, found_post_id:found.id,
+    missing_reporter_id:missing.user_id, found_reporter_id:found.user_id,
+    match_percentage:combined, missing_share_approved:false, found_share_approved:false,
+    rejected:false, updated_at:new Date().toISOString()
+  }, {onConflict:'missing_post_id,found_post_id'});
+  if (error) throw error;
   return { comparison:result.comparison, cosine_similarity:result.cosine_similarity, details_score:details.score, hybrid_score:combined, priority };
 }
 
