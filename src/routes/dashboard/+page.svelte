@@ -210,10 +210,7 @@
     
     <section class="rounded-lg border border-outline bg-white p-5 shadow-sm">
         <h2 class="text-lg font-semibold text-charcoal">Instant possible matches</h2>
-        <p class="mt-1 text-sm text-gray-600">TRACE screens consented photos with YuNet/SFace and compares available report details. A similarity score is a review lead, not identity confirmation. Photos and private details remain restricted until both reporters approve.</p>
-        {#if possibleMatchRows.length === 0}
-          <p class="mt-3 rounded-md border border-dashed border-outline bg-paper p-4 text-sm text-gray-600">No possible matches have been found yet. TRACE will list compatible reports here.</p>
-        {:else}
+        {#if possibleMatchRows.length > 0}
         <div class="mt-3 space-y-3">
           {#each possibleMatchRows as match (match.id)}
             {@const counterpart = [...allFoundPosts, ...allMissingPosts].find(item => item.id === (match.missing_reporter_id === user.id ? match.found_post_id : match.missing_post_id))}
@@ -221,8 +218,8 @@
             <div class="rounded-md border border-outline p-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p class="font-semibold text-charcoal">{counterpart?.full_name ?? 'Possible matching report'}</p>
-                  <p class="text-xs text-gray-500">{match.match_percentage}% combined screening score</p>
+                  <p class="font-semibold text-charcoal">Possible match</p>
+                  <p class="text-xs text-gray-500">{match.match_percentage}%</p>
                 </div>
                 <span class="text-xs text-gray-600">{match.missing_share_approved && match.found_share_approved ? 'Sharing approved by both' : myApproved ? 'Waiting for the other reporter' : 'Your approval needed'}</span>
               </div>
