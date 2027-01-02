@@ -132,6 +132,14 @@
         });
         if (metadataError) console.warn('Image metadata extraction will need retry:', metadataError.message);
       }
+      if (faceConsent && privateEvidencePath && createdPost?.id) {
+        // Start private face + detail screening immediately after report creation.
+        void supabase.functions.invoke('compare-case-images', {
+          body: { postId: createdPost.id }
+        }).then(({ error: matchError }) => {
+          if (matchError) console.warn('TRACE face matching needs attention:', matchError.message);
+        });
+      }
       goto('/dashboard');
     }
   };
