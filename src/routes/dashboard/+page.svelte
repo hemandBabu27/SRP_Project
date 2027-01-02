@@ -5,6 +5,7 @@
   import { findMatchesForMissing, MIN_MATCH_PERCENTAGE, type Post, type MatchResult } from '$lib/matchFinder';
   import { AlertCircle } from '@lucide/svelte';
   import { t } from '$lib/language.svelte';
+  import TraceChat from '$lib/components/TraceChat.svelte';
 
   let posts: Post[] = $state([]);
   let allFoundPosts: Post[] = $state([]);
@@ -17,6 +18,7 @@
   let ownPhotoUrls: Record<string, string> = $state({});
   let sharedDetails: Record<string, { post: any; photoUrl: string }> = $state({});
   let matchActionBusy = $state('');
+  let openChatMatchId = $state('');
   let matchChannel: any = null;
 
   let myMissingPosts = $derived(posts.filter(p => p.post_type === 'MISSING'));
@@ -207,50 +209,7 @@
     </div>
   {:else}
     
-    <section class="rounded-lg border border-outline bg-white p-5 shadow-sm">
-        <h2 class="text-lg font-semibold text-charcoal">Instant possible matches</h2>
-        {#if possibleMatchRows.length > 0}
-        <div class="mt-3 space-y-3">
-          {#each possibleMatchRows as match (match.id)}
-            {@const counterpart = [...allFoundPosts, ...allMissingPosts].find(item => item.id === (match.missing_reporter_id === user.id ? match.found_post_id : match.missing_post_id))}
-            {@const myApproved = match.missing_reporter_id === user.id ? match.missing_share_approved : match.found_share_approved}
-            <div class="rounded-md border border-outline p-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p class="font-semibold text-charcoal">Possible match</p>
-                  <p class="text-xs text-gray-500">{match.match_percentage}%</p>
-                </div>
-                <span class="text-xs text-gray-600">{match.missing_share_approved && match.found_share_approved ? 'Sharing approved by both' : myApproved ? 'Waiting for the other reporter' : 'Your approval needed'}</span>
-              </div>
-              {#if match.missing_share_approved && match.found_share_approved}
-                {#if sharedDetails[match.id]}
-                  <div class="mt-3 border-t border-outline pt-3">
-                    <p class="text-sm font-semibold text-charcoal">Shared report details</p>
-                    {#if sharedDetails[match.id].photoUrl}
-                      <img src={sharedDetails[match.id].photoUrl} alt="Photo shared after both reporters approved" class="mt-2 h-32 w-24 shrink-0 rounded-md border border-outline bg-paper object-cover" />
-                    {/if}
-                    <p class="mt-2 text-sm text-charcoal">{sharedDetails[match.id].post?.description}</p>
-                    <p class="mt-1 text-xs text-gray-600">{sharedDetails[match.id].post?.last_seen_location}</p>
-                  </div>
-                {:else}
-                  <button class="mt-3 rounded-md bg-charcoal px-3 py-2 text-sm font-semibold text-white" onclick={() => loadSharedMatchDetails(match.id)}>View mutually shared details</button>
-                {/if}
-              {:else}
-                <div class="mt-3 flex flex-wrap gap-2">
-                  <a href={`/chat?missing=${match.missing_post_id}&found=${match.found_post_id}`} class="rounded-md border border-outline bg-white px-3 py-2 text-sm font-semibold text-charcoal hover:bg-paper">TRACE Connect</a>
-                  {#if !myApproved}
-                    <button disabled={matchActionBusy === match.id} class="rounded-md bg-charcoal px-3 py-2 text-sm font-semibold text-white disabled:opacity-50" onclick={() => approveMatchSharing(match.id, true)}>{matchActionBusy === match.id ? 'Saving…' : 'Approve photo and details sharing'}</button>
-                  {:else}
-                    <span class="rounded-md bg-paper px-3 py-2 text-sm text-gray-600">You approved. Waiting for the other reporter.</span>
-                  {/if}
-                  <button disabled={matchActionBusy === match.id} class="rounded-md border border-outline px-3 py-2 text-sm font-medium text-charcoal disabled:opacity-50" onclick={() => approveMatchSharing(match.id, false)}>Decline</button>
-                </div>
-              {/if}
-            </div>
-          {/each}
-        </div>
-        {/if}
-      </section>
+
 
     <!-- MISSING TAB -->
     {#if currentTab === 'MISSING'}
@@ -285,6 +244,16 @@
                   {/if}
                 </div>
               </div>
+              {#each possibleMatchRows.filter(match => match.missing_post_id === post.id || match.found_post_id === post.id) as match (match.id)}
+                <div class="mx-4 mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3">
+                  <p class="text-sm font-semibold text-emerald-900">TRACE found a report worth reviewing ({match.match_percentage}% ranking).</p>
+                  <p class="mt-1 text-xs text-emerald-800">This is a review alert, not identity confirmation.</p>
+                  <button class="mt-2 rounded-md bg-charcoal px-3 py-2 text-xs font-semibold text-white" onclick={() => openChatMatchId = openChatMatchId === match.id ? '' : match.id}>{openChatMatchId === match.id ? 'Close TRACE Connect' : 'Open TRACE Connect'}</button>
+                  {#if openChatMatchId === match.id}
+                    <TraceChat missingPostId={match.missing_post_id} foundPostId={match.found_post_id} />
+                  {/if}
+                </div>
+              {/each}
               
               <!-- Match Notification Area -->
               {#if topMatch}
@@ -342,6 +311,16 @@
                   </Button>
                 {/if}
               </div>
+              {#each possibleMatchRows.filter(match => match.missing_post_id === post.id || match.found_post_id === post.id) as match (match.id)}
+                <div class="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3">
+                  <p class="text-sm font-semibold text-emerald-900">TRACE found a report worth reviewing ({match.match_percentage}% ranking).</p>
+                  <p class="mt-1 text-xs text-emerald-800">This is a review alert, not identity confirmation.</p>
+                  <button class="mt-2 rounded-md bg-charcoal px-3 py-2 text-xs font-semibold text-white" onclick={() => openChatMatchId = openChatMatchId === match.id ? '' : match.id}>{openChatMatchId === match.id ? 'Close TRACE Connect' : 'Open TRACE Connect'}</button>
+                  {#if openChatMatchId === match.id}
+                    <TraceChat missingPostId={match.missing_post_id} foundPostId={match.found_post_id} />
+                  {/if}
+                </div>
+              {/each}
 
               {#if possibleMatches.length > 0}
                 <div class="mt-4 border-t border-outline bg-amber-50/50 -mx-6 -mb-6 px-4 py-3">
