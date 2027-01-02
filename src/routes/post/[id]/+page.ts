@@ -12,7 +12,7 @@ function toApproximateLocation(value: string | null | undefined): string {
 export const load = async ({ params }) => {
   const { data: post, error: fetchError } = await supabase
     .from('posts')
-    .select('id,post_type,full_name,age,height,weight,last_seen_date,last_seen_location,status,created_at')
+    .select('id,post_type,full_name,age,height,weight,last_seen_date,last_seen_location,description,status,created_at')
     .eq('id', params.id)
     .single();
 
