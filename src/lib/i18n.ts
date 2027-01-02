@@ -52,8 +52,8 @@ export function translate(_language: Language, key: MessageKey): string {
   return extraMessages.en[key] ?? en[key as keyof typeof en] ?? key;
 }
 export function exactWordMatch(query: string, text: string): boolean {
-  const normalize = (value: string) => value.normalize('NFC').toLocaleLowerCase().trim().replace(/\\s+/gu, ' ');
+  const normalize = (value: string) => value.normalize('NFC').toLocaleLowerCase().trim().replace(/\s+/gu, ' ');
   const q = normalize(query);
   if (!q) return false;
-  return normalize(text).split(/[\\s.,!?;:()[\\]{}"'“”‘’/\\-]+/u).filter(Boolean).includes(q);
+  return normalize(text).split(/[^\p{L}\p{N}]+/gu).filter(Boolean).includes(q);
 }
