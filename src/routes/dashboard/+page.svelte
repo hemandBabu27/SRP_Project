@@ -2,14 +2,12 @@
   import { onMount, onDestroy } from 'svelte';
   import { supabase } from '$lib/supabaseClient';
   import Button from '$lib/components/Button.svelte';
-  import { findMatchesForMissing, MIN_MATCH_PERCENTAGE, type Post, type MatchResult } from '$lib/matchFinder';
+  import type { Post } from '$lib/matchFinder';
   import { AlertCircle } from '@lucide/svelte';
   import { t } from '$lib/language.svelte';
   import TraceChat from '$lib/components/TraceChat.svelte';
 
   let posts: Post[] = $state([]);
-  let allFoundPosts: Post[] = $state([]);
-  let allMissingPosts: Post[] = $state([]);
   let loading = $state(true);
   let user: any = $state(null);
   
@@ -24,36 +22,6 @@
   let myMissingPosts = $derived(posts.filter(p => p.post_type === 'MISSING'));
   let myFoundPosts = $derived(posts.filter(p => p.post_type === 'FOUND'));
 
-  // Pre-calculate matches for missing posts
-  let matchesByPostId = $derived.by(() => {
-    const map = new Map<string, MatchResult[]>();
-    for (const missingPost of myMissingPosts) {
-      if (missingPost.status === 'ACTIVE') {
-        const matches = findMatchesForMissing(missingPost, allFoundPosts);
-        map.set(missingPost.id, matches);
-      }
-    }
-    return map;
-  });
-
-  // Show the same possible-match leads to found reporters as well.
-  let matchesByFoundPostId = $derived.by(() => {
-    const map = new Map<string, MatchResult[]>();
-    for (const foundPost of myFoundPosts) {
-      if (foundPost.status !== 'ACTIVE') continue;
-      const matches = allMissingPosts
-        .filter(missingPost => missingPost.user_id !== user?.id && missingPost.status === 'ACTIVE')
-        .map(missingPost => ({
-          post: missingPost,
-          percentage: findMatchesForMissing(missingPost, [foundPost])[0]?.percentage ?? 0
-        }))
-        .filter(match => match.percentage >= MIN_MATCH_PERCENTAGE)
-        .sort((a, b) => b.percentage - a.percentage);
-      map.set(foundPost.id, matches);
-    }
-    return map;
-  });
-
   onMount(async () => {
     try {
       // Restore the locally persisted session first; avoid an extra auth network round-trip.
@@ -63,19 +31,15 @@
 
       const columns = 'id,user_id,post_type,full_name,age,height,weight,last_seen_date,last_seen_location,description,image_url,status,created_at';
       // Fetch the three dashboard datasets concurrently instead of waiting for each request.
-      const [ownResult, foundResult, missingResult] = await Promise.all([
+      const ownResult = await supabase.from('posts').select(columns).eq('user_id', user.id).order('created_at', { ascending: false });
+      /*const [ownResult, foundResult, missingResult] = await Promise.all([
         supabase.from('posts').select(columns).eq('user_id', user.id).order('created_at', { ascending: false }),
         supabase.from('posts').select(columns).eq('post_type', 'FOUND').eq('status', 'ACTIVE'),
         supabase.from('posts').select(columns).eq('post_type', 'MISSING').eq('status', 'ACTIVE')
       ]);
 
+      */
       if (!ownResult.error && ownResult.data) posts = ownResult.data as Post[];
-      if (!foundResult.error && foundResult.data) {
-        allFoundPosts = (foundResult.data as Post[]).filter(p => p.user_id !== user.id);
-      }
-      if (!missingResult.error && missingResult.data) {
-        allMissingPosts = missingResult.data as Post[];
-      }
       // Keep the dashboard interactive while private photo URLs resolve in parallel.
       void loadOwnPhotos((ownResult.data ?? []) as Post[]);
       await loadPossibleMatches();
@@ -255,16 +219,7 @@
                 </div>
               {/each}
               
-              <!-- Match Notification Area -->
-              {#if topMatch}
-                <div class="border-t border-outline bg-amber-50/50 px-4 py-3">
-                  <h4 class="mb-2 text-sm font-semibold text-charcoal">{t('possibleMatch')}</h4>
-                  {#each matches as match (match.post.id)}
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline/60 py-2 first:border-0">
-                      <div class="min-w-0 text-sm">
-                        <p class="font-semibold text-charcoal">{match.post.full_name}</p>
-                        <p class="text-xs text-gray-600">{new Date(match.post.last_seen_date).toLocaleDateString('en-IN')} · {match.post.last_seen_location} · {match.percentage}% {t('matchPercent')}</p>
-                      </div>
+            </div>
                       <div class="flex shrink-0 gap-2">
                         <a href={`/post/${match.post.id}`} class="inline-flex items-center justify-center rounded-md border border-outline bg-white px-3 py-1.5 text-xs font-semibold text-charcoal hover:bg-paper">{t('view')}</a>
                         <a href={`/chat?missing=${post.id}&found=${match.post.id}`} class="inline-flex items-center justify-center rounded-md bg-charcoal px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">{t('chat')}</a>
@@ -322,23 +277,7 @@
                 </div>
               {/each}
 
-              {#if possibleMatches.length > 0}
-                <div class="mt-4 border-t border-outline bg-amber-50/50 -mx-6 -mb-6 px-4 py-3">
-                  <h4 class="mb-2 text-sm font-semibold text-charcoal">{t('possibleMatches')}</h4>
-                  {#each possibleMatches as match (match.post.id)}
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-outline/60 py-2 first:border-0">
-                      <div class="min-w-0 text-sm">
-                        <p class="font-semibold text-charcoal">{match.post.full_name}</p>
-                        <p class="text-xs text-gray-600">{new Date(match.post.last_seen_date).toLocaleDateString('en-IN')} · {match.post.last_seen_location} · {match.percentage}% {t('matchPercent')}</p>
-                      </div>
-                      <div class="flex shrink-0 gap-2">
-                        <a href={`/post/${match.post.id}`} class="inline-flex items-center justify-center rounded-md border border-outline bg-white px-3 py-1.5 text-xs font-semibold text-charcoal hover:bg-paper">View</a>
-                        <a href={`/chat?missing=${match.post.id}&found=${post.id}`} class="inline-flex items-center justify-center rounded-md bg-charcoal px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">Chat</a>
-                      </div>
-                    </div>
-                  {/each}
-                </div>
-              {/if}
+
             </div>
           {/each}
         </div>
