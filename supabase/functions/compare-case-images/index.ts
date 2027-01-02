@@ -74,19 +74,26 @@ async function comparePair(admin: any, faceApiUrl: string, faceApiKey: string, m
   });
   if (!response.ok) return { skipped: true, reason: 'Face service could not compare this pair.' };
   const result = await response.json();
-  if (typeof result.cosine_similarity !== 'number' ||
-      !['REVIEW_CANDIDATE','NO_REVIEW_FLAG'].includes(result.comparison)) return null;
+  // Accept every valid raw SFace cosine score. Do not depend on the face
+  // service's binary label: TRACE calculates its own review flag and ranking.
+  const cosine = Number(result.cosine_similarity);
+  if (!Number.isFinite(cosine) || cosine < -1 || cosine > 1) return null;
 
-  // TRACE ranks review candidates; it does not decide whether two people are identical.
+  // Cosine similarity is a model score, not a probability. Convert it to a
+  // clearly-labelled 0-100 similarity index for ranking only.
   const details = detailsCompatibility(missing,found);
-  const photoScore = Math.max(0, Math.min(100, Math.round(result.cosine_similarity * 100)));
-  const combined = Math.round(photoScore * 0.6 + details.score * 0.4);
+  const photoScore = Math.round(((cosine + 1) / 2) * 100);
+  const faceDecision = cosine >= threshold ? 'REVIEW_CANDIDATE' : 'NO_REVIEW_FLAG';
+  // Give face evidence more weight; use all available details without penalizing
+  // missing fields. If details are absent, the face score remains usable on its own.
+  const detailWeight = details.coverage > 0 ? 0.3 : 0;
+  const combined = Math.round(photoScore * (1 - detailWeight) + details.score * detailWeight);
   const priority = combined >= 75 ? 'HIGHER_PRIORITY_REVIEW' : combined >= 50 ? 'REVIEW' : 'LOWER_PRIORITY_REVIEW';
 
   const { error: reviewError } = await admin.from('face_match_reviews').insert({
     missing_post_id:missing.id, found_post_id:found.id, requested_by:requestedBy,
-    cosine_similarity:result.cosine_similarity, review_threshold:threshold, result:result.comparison,
-    details_score:details.score, details_evidence:{coverage:details.coverage, photo_score:photoScore},
+    cosine_similarity:cosine, review_threshold:threshold, result:faceDecision,
+    details_score:details.score, details_evidence:{coverage:details.coverage, photo_similarity_index:photoScore, raw_cosine_similarity:cosine},
     hybrid_review_priority:priority, hybrid_score:combined
   });
   if (reviewError) throw reviewError;
@@ -100,7 +107,7 @@ async function comparePair(admin: any, faceApiUrl: string, faceApiKey: string, m
     rejected:false, updated_at:new Date().toISOString()
   }, {onConflict:'missing_post_id,found_post_id'});
   if (error) throw error;
-  return { comparison:result.comparison, cosine_similarity:result.cosine_similarity, details_score:details.score, hybrid_score:combined, priority };
+  return { comparison:faceDecision, cosine_similarity:cosine, photo_similarity_index:photoScore, details_score:details.score, details_coverage:details.coverage, hybrid_score:combined, priority };
 }
 
 Deno.serve(async (req) => {
