@@ -30,7 +30,7 @@
       return;
     }
     const { data, error } = await supabase.from('posts')
-      .select('id,user_id,post_type,full_name,age,height,weight,last_seen_date,last_seen_location,description,status')
+      .select('id,user_id,post_type,full_name,age,height,weight,last_seen_date,last_seen_location,description,status,face_processing_consent')
       .eq('id', page.params.id).eq('user_id', user.id).single();
     if (error || !data) {
       errorMessage = error?.message ?? 'Report not found or you do not own it.';
@@ -131,7 +131,8 @@
       weight: weight.trim() || null,
       last_seen_date: isoDate,
       last_seen_location: location.trim(),
-      description: description.trim()
+      description: description.trim(),
+      ...(newEvidencePath ? { private_evidence_path: newEvidencePath, image_url: null } : {})
     }).eq('id', post.id).eq('user_id', user.id);
     if (error) {
       errorMessage = error.message;
