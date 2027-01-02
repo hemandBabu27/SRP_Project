@@ -40,9 +40,11 @@
 
       */
       if (!ownResult.error && ownResult.data) posts = ownResult.data as Post[];
-      // Keep the dashboard interactive while private photo URLs resolve in parallel.
+
+      // Render the user's cases immediately. Photos and match alerts load in the background.
+      loading = false;
       void loadOwnPhotos((ownResult.data ?? []) as Post[]);
-      await loadPossibleMatches();
+      void loadPossibleMatches();
       matchChannel = supabase.channel('trace-possible-match-alerts')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'trace_possible_matches' }, () => {
           void loadPossibleMatches();
