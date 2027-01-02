@@ -16,6 +16,8 @@
   let ownPhotoUrls: Record<string, string> = $state({});
   let sharedDetails: Record<string, { post: any; photoUrl: string }> = $state({});
   let matchActionBusy = $state('');
+  let matchingPostId = $state('');
+  let matchingMessage = $state('');
   let openChatMatchId = $state('');
   let matchChannel: any = null;
 
@@ -65,6 +67,32 @@
       .eq('rejected', false)
       .order('created_at', { ascending: false });
     if (!error && data) possibleMatchRows = data;
+  }
+
+  async function rerunPhotoMatching(postId: string) {
+    if (matchingPostId) return;
+    matchingPostId = postId;
+    matchingMessage = '';
+    try {
+      const { data, error } = await supabase.functions.invoke('compare-case-images', {
+        body: { postId }
+      });
+      if (error) throw new Error(error.message || 'Photo matching request failed.');
+      if (!data) throw new Error('Photo matching returned no response.');
+      if (data.skipped) {
+        matchingMessage = data.message || 'Photo matching was skipped. Check photo consent and upload.';
+      } else {
+        await loadPossibleMatches();
+        matchingMessage = `Checked ${data.checked ?? 0} eligible reports; ${data.matched ?? 0} passed the face-review threshold; ${data.skipped ?? 0} skipped; ${data.failed ?? 0} failed.`;
+        if (Array.isArray(data.skipReasons) && data.skipReasons.length) {
+          matchingMessage += ' Examples: ' + data.skipReasons.join(' | ');
+        }
+      }
+    } catch (error) {
+      matchingMessage = error instanceof Error ? error.message : 'Photo matching failed. Please try again later.';
+    } finally {
+      matchingPostId = '';
+    }
   }
 
   async function loadOwnPhotos(reportPosts: Post[]) {
@@ -177,6 +205,10 @@
     
 
 
+    {#if matchingMessage}
+      <div class="rounded-md border border-outline bg-paper px-4 py-3 text-sm text-charcoal" role="status">{matchingMessage}</div>
+    {/if}
+
     <!-- MISSING TAB -->
     {#if currentTab === 'MISSING'}
       {#if myMissingPosts.length > 0}
@@ -199,6 +231,9 @@
                     View Case
                   </a>
                   <a href={`/post/${post.id}/edit`} class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm border border-outline text-charcoal hover:bg-paper">{t('edit')}</a>
+                  {#if post.status === 'ACTIVE'}
+                    <Button size="sm" variant="secondary" disabled={!!matchingPostId} onclick={() => rerunPhotoMatching(post.id)}>{matchingPostId === post.id ? 'Checking photos…' : 'Recheck photos'}</Button>
+                  {/if}
                   <Button size="sm" variant="secondary" onclick={() => handleDelete(post.id)}>{t('delete')}</Button>
                   {#if post.status === 'ACTIVE'}
                     <Button size="sm" variant="primary" onclick={() => handleMarkResolved(post.id)}>
@@ -249,6 +284,9 @@
                   View Case
                 </a>
                 <a href={`/post/${post.id}/edit`} class="inline-flex items-center justify-center font-medium rounded-md px-4 py-2 text-sm border border-outline text-charcoal hover:bg-paper">Edit</a>
+                {#if post.status === 'ACTIVE'}
+                  <Button size="sm" variant="secondary" disabled={!!matchingPostId} onclick={() => rerunPhotoMatching(post.id)}>{matchingPostId === post.id ? 'Checking photos…' : 'Recheck photos'}</Button>
+                {/if}
                 <Button size="sm" variant="secondary" onclick={() => handleDelete(post.id)}>{t('delete')}</Button>
                 {#if post.status === 'ACTIVE'}
                   <Button size="sm" class="!bg-functional-green hover:!opacity-90" onclick={() => handleMarkResolved(post.id)}>
