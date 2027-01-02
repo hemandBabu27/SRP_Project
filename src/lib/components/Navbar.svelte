@@ -1,7 +1,6 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { languageOptions } from '$lib/i18n';
-  import { languageState, setLanguage, t } from '$lib/language.svelte';
+  import { t } from '$lib/language.svelte';
 
   const navLinks = [
     { href: '/post/lost', label: 'reportMissing' },
@@ -34,8 +33,5 @@
         >{t(link.label as any)}</a>
       {/each}
     </div>
-  </div>
-  <div class="mx-auto flex max-w-7xl justify-end px-4 py-2 sm:px-6 lg:px-8">
-    <label class="flex items-center gap-2 text-xs font-semibold text-gray-600"><span>{t('language')}</span><select aria-label="Language" class="rounded-md border border-outline bg-white px-2 py-1.5 text-sm text-charcoal" value={languageState.value} onchange={(event) => setLanguage(event.currentTarget.value as any)}>{#each languageOptions as option}<option value={option.value}>{option.label}</option>{/each}</select></label>
   </div>
 </nav>
