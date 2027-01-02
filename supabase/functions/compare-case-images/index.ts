@@ -30,34 +30,26 @@ function similarity(a: string | null, b: string | null) {
 }
 function detailsCompatibility(m: CasePost, f: CasePost) {
   const parts: { weight: number; score: number }[] = [];
-  const mn = (m.full_name ?? '').trim().toLowerCase(), fn = (f.full_name ?? '').trim().toLowerCase();
-  if (!unknownNames.has(mn) && !unknownNames.has(fn)) {
-    const sim = similarity(mn, fn) ?? 0;
-    parts.push({ weight: 25, score: sim * 100 });
-  }
   const ma = numeric(m.age?.toString() ?? null), fa = numeric(f.age?.toString() ?? null);
   if (ma !== null && fa !== null) {
     const diff = Math.abs(ma-fa);
-    parts.push({ weight: 20, score: diff <= 2 ? 100 : diff <= 5 ? 85 : diff <= 8 ? 65 : diff <= 12 ? 40 : diff <= 16 ? 15 : 0 });
+    parts.push({ weight: 40, score: diff <= 2 ? 100 : diff <= 5 ? 85 : diff <= 8 ? 65 : diff <= 12 ? 40 : diff <= 16 ? 15 : 0 });
   }
-  for (const [a,b,weight,tolerance] of [[m.height,f.height,15,[[2,100],[5,85],[10,60],[15,30]]],[m.weight,f.weight,15,[[3,100],[7,85],[15,60],[25,30]]]] as const) {
-    const x=numeric(a), y=numeric(b);
-    if (x===null || y===null) continue;
-    const diff=Math.abs(x-y);
-    let score=0;
-    for (const [limit,value] of tolerance) if (diff<=limit) { score=value; break; }
-    parts.push({weight,score});
+  const mh = numeric(m.height), fh = numeric(f.height);
+  if (mh !== null && fh !== null) {
+    const diff = Math.abs(mh-fh);
+    parts.push({ weight: 30, score: diff <= 2 ? 100 : diff <= 5 ? 85 : diff <= 10 ? 60 : diff <= 15 ? 30 : 0 });
   }
-  const loc = similarity(m.last_seen_location, f.last_seen_location);
-  if (loc !== null) parts.push({ weight: 15, score: loc*100 });
-  if (m.last_seen_date && f.last_seen_date) {
-    const delta=Math.abs(Date.parse(m.last_seen_date)-Date.parse(f.last_seen_date))/86400000;
-    if (Number.isFinite(delta)) parts.push({weight:5,score:delta<=7?100:delta<=30?85:delta<=90?65:delta<=180?40:delta<=365?20:0});
+  const mw = numeric(m.weight), fw = numeric(f.weight);
+  if (mw !== null && fw !== null) {
+    const diff = Math.abs(mw-fw);
+    parts.push({ weight: 30, score: diff <= 3 ? 100 : diff <= 7 ? 85 : diff <= 15 ? 60 : diff <= 25 ? 30 : 0 });
   }
-  const desc=similarity(m.description,f.description);
-  if (desc !== null) parts.push({weight:5,score:desc*100});
-  const weight=parts.reduce((s,p)=>s+p.weight,0);
-  return { score: weight ? Math.round(parts.reduce((s,p)=>s+p.weight*p.score,0)/weight) : 0, coverage: weight };
+  const totalWeight = parts.reduce((sum, part) => sum + part.weight, 0);
+  return {
+    score: totalWeight ? Math.round(parts.reduce((sum, part) => sum + part.weight * part.score, 0) / totalWeight) : 0,
+    coverage: totalWeight
+  };
 }
 
 async function comparePair(admin: any, faceApiUrl: string, faceApiKey: string, missing: CasePost, found: CasePost, requestedBy: string) {
