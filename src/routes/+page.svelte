@@ -8,12 +8,12 @@
   let { data } = $props();
   let filter = $state('ALL');
   let searchText = $state('');
-  let ownActivePosts: { id: string; post_type: 'MISSING' | 'FOUND' }[] = $state([]);
+  let possibleMatchRows: { id: string; missing_post_id: string; found_post_id: string; rejected: boolean }[] = $state([]);
   onMount(async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) return;
-    const { data } = await supabase.from('posts').select('id,post_type').eq('user_id', session.user.id).eq('status', 'ACTIVE');
-    ownActivePosts = (data ?? []) as typeof ownActivePosts;
+    const { data } = await supabase.from('trace_possible_matches').select('id,missing_post_id,found_post_id,rejected').or(`missing_reporter_id.eq.${session.user.id},found_reporter_id.eq.${session.user.id}`).eq('rejected', false);
+    possibleMatchRows = (data ?? []) as typeof possibleMatchRows;
   });
   function searchOppositeType(postType: 'MISSING' | 'FOUND') {
     filter = postType === 'MISSING' ? 'FOUND' : 'MISSING';
@@ -21,11 +21,9 @@
     document.getElementById('community-search')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   function getChatHref(post: { id: string; post_type: 'MISSING' | 'FOUND' }) {
-    const opposite = ownActivePosts.find(item => item.post_type !== post.post_type);
-    if (!opposite) return '';
-    const missing = post.post_type === 'MISSING' ? post.id : opposite.id;
-    const found = post.post_type === 'FOUND' ? post.id : opposite.id;
-    return '/chat?missing=' + missing + '&found=' + found;
+    const match = possibleMatchRows.find(item => item.missing_post_id === post.id || item.found_post_id === post.id);
+    if (!match) return '';
+    return '/chat?missing=' + match.missing_post_id + '&found=' + match.found_post_id;
   }
   let filteredPosts = $derived(data.posts.filter((p) => {
     const typeMatches = filter === 'ALL' || (filter === 'ACTIVE' ? p.status === 'ACTIVE' : p.post_type === filter);
