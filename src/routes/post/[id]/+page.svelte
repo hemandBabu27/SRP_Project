@@ -2,7 +2,7 @@
 	import { MapPin, Calendar, Clock, Phone } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { supabase } from '$lib/supabaseClient';
-  import { t, languageState } from '$lib/language.svelte';
+  import { t } from '$lib/language.svelte';
 
 	let { data } = $props();
 	let post = $derived(data.post);
@@ -53,7 +53,7 @@
   };
 
 	let formattedDate = $derived(
-		new Date(post.last_seen_date).toLocaleDateString(({en:'en-IN',ml:'ml-IN',hi:'hi-IN',ta:'ta-IN',kn:'kn-IN',te:'te-IN'} as const)[languageState.value], {
+		new Date(post.last_seen_date).toLocaleDateString('en-IN', {
 			weekday: 'long',
 			year: 'numeric',
 			month: 'long',
