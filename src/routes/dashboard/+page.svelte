@@ -180,14 +180,11 @@
       {#if myMissingPosts.length > 0}
         <div class="grid grid-cols-1 gap-6">
           {#each myMissingPosts as post (post.id)}
-            {@const matches = matchesByPostId.get(post.id) || []}
-            {@const topMatch = matches.length > 0 ? matches[0] : null}
-            {@const otherMatches = matches.slice(1)}
             
-            <div class="bg-white rounded-lg border {topMatch ? 'border-functional-amber' : 'border-outline'} overflow-hidden shadow-sm relative">
+            <div class="bg-white rounded-lg border border-outline overflow-hidden shadow-sm relative">
               <!-- Header info -->
               <div class="p-6">
-                {#if ownPhotoUrls[post.id]}<img src={ownPhotoUrls[post.id]} alt="Your uploaded case photo" class="mb-4 h-32 w-24 shrink-0 rounded-md border border-outline bg-paper object-cover" />{/if}
+                {#if ownPhotoUrls[post.id]}<img src={ownPhotoUrls[post.id]} alt="Uploaded case" class="mb-4 h-32 w-24 shrink-0 rounded-md border border-outline bg-paper object-cover" />{/if}
                 <div class="flex justify-between items-start mb-4">
                   <div>
                     <h3 class="text-xl font-bold text-charcoal">{post.full_name}</h3>
@@ -238,7 +235,6 @@
       {#if myFoundPosts.length > 0}
         <div class="grid grid-cols-1 gap-6">
           {#each myFoundPosts as post (post.id)}
-            {@const possibleMatches = matchesByFoundPostId.get(post.id) || []}
             <div class="bg-white rounded-lg border border-outline overflow-hidden shadow-sm p-6 relative">
               {#if ownPhotoUrls[post.id]}<img src={ownPhotoUrls[post.id]} alt="Your uploaded case photo" class="mb-4 h-32 w-24 shrink-0 rounded-md border border-outline bg-paper object-cover" />{/if}
               <div class="mb-4">
