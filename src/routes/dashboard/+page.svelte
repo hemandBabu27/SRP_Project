@@ -220,15 +220,7 @@
               {/each}
               
             </div>
-                      <div class="flex shrink-0 gap-2">
-                        <a href={`/post/${match.post.id}`} class="inline-flex items-center justify-center rounded-md border border-outline bg-white px-3 py-1.5 text-xs font-semibold text-charcoal hover:bg-paper">{t('view')}</a>
-                        <a href={`/chat?missing=${post.id}&found=${match.post.id}`} class="inline-flex items-center justify-center rounded-md bg-charcoal px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">{t('chat')}</a>
-                      </div>
-                    </div>
-                  {/each}
-                </div>
-              {/if}
-            </div>
+
           {/each}
         </div>
       {:else}
