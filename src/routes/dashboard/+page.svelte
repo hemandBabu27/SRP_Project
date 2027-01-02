@@ -231,7 +231,7 @@
                   <div class="mt-3 border-t border-outline pt-3">
                     <p class="text-sm font-semibold text-charcoal">Shared report details</p>
                     {#if sharedDetails[match.id].photoUrl}
-                      <img src={sharedDetails[match.id].photoUrl} alt="Photo shared after both reporters approved" class="mt-2 max-h-64 rounded-md object-contain" />
+                      <img src={sharedDetails[match.id].photoUrl} alt="Photo shared after both reporters approved" class="mt-2 h-32 w-24 shrink-0 rounded-md border border-outline bg-paper object-cover" />
                     {/if}
                     <p class="mt-2 text-sm text-charcoal">{sharedDetails[match.id].post?.description}</p>
                     <p class="mt-1 text-xs text-gray-600">{sharedDetails[match.id].post?.last_seen_location}</p>
@@ -268,7 +268,7 @@
             <div class="bg-white rounded-lg border {topMatch ? 'border-functional-amber' : 'border-outline'} overflow-hidden shadow-sm relative">
               <!-- Header info -->
               <div class="p-6">
-                {#if ownPhotoUrls[post.id]}<img src={ownPhotoUrls[post.id]} alt="Your uploaded case photo" class="mb-4 max-h-64 rounded-md object-contain" />{/if}
+                {#if ownPhotoUrls[post.id]}<img src={ownPhotoUrls[post.id]} alt="Your uploaded case photo" class="mb-4 h-32 w-24 shrink-0 rounded-md border border-outline bg-paper object-cover" />{/if}
                 <div class="flex justify-between items-start mb-4">
                   <div>
                     <h3 class="text-xl font-bold text-charcoal">{post.full_name}</h3>
@@ -328,7 +328,7 @@
           {#each myFoundPosts as post (post.id)}
             {@const possibleMatches = matchesByFoundPostId.get(post.id) || []}
             <div class="bg-white rounded-lg border border-outline overflow-hidden shadow-sm p-6 relative">
-              {#if ownPhotoUrls[post.id]}<img src={ownPhotoUrls[post.id]} alt="Your uploaded case photo" class="mb-4 max-h-64 rounded-md object-contain" />{/if}
+              {#if ownPhotoUrls[post.id]}<img src={ownPhotoUrls[post.id]} alt="Your uploaded case photo" class="mb-4 h-32 w-24 shrink-0 rounded-md border border-outline bg-paper object-cover" />{/if}
               <div class="mb-4">
                 <h3 class="text-xl font-bold text-charcoal">{post.full_name}</h3>
                 <p class="text-sm text-gray-500">{t('reportedFound')} • {t('status')}: {post.status}</p>
