@@ -33,7 +33,7 @@ def load_models():
         raise RuntimeError("YuNet/SFace model files are missing.")
     if _detector is None:
         _detector = cv2.FaceDetectorYN_create(
-            str(DETECTOR_PATH), "", (320, 320), 0.9, 0.3, 5000
+            str(DETECTOR_PATH), "", (320, 320), 0.75, 0.3, 5000
         )
     if _recognizer is None:
         _recognizer = cv2.FaceRecognizerSF_create(str(RECOGNIZER_PATH), "")
@@ -71,10 +71,20 @@ def embedding(image: np.ndarray) -> np.ndarray:
     _detector.setInputSize((width, height))
     _, faces = _detector.detect(image)
     if faces is None or len(faces) == 0:
-        raise HTTPException(status_code=422, detail="No detectable face was found in one of the images.")
-    if len(faces) != 1:
-        raise HTTPException(status_code=422, detail="Each image must contain exactly one clearly visible face.")
-    aligned = _recognizer.alignCrop(image, faces[0])
+        raise HTTPException(status_code=422, detail="No detectable face was found. Try a clearer, front-facing photo.")
+    # Case photos may contain background people. Use the largest face only when it
+    # is clearly dominant; otherwise refuse an ambiguous comparison rather than
+    # silently comparing the wrong person.
+    ranked = sorted(faces, key=lambda face: float(face[2]) * float(face[3]), reverse=True)
+    if len(ranked) > 1:
+        largest_area = float(ranked[0][2]) * float(ranked[0][3])
+        second_area = float(ranked[1][2]) * float(ranked[1][3])
+        if second_area <= 0 or largest_area < second_area * 1.8:
+            raise HTTPException(
+                status_code=422,
+                detail="More than one similarly prominent face was found. Upload a photo focused on one person.",
+            )
+    aligned = _recognizer.alignCrop(image, ranked[0])
     feature = _recognizer.feature(aligned)
     return feature.astype(np.float32)
 
