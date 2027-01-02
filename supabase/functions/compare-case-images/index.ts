@@ -53,8 +53,6 @@ function detailsCompatibility(m: CasePost, f: CasePost) {
 }
 
 async function comparePair(admin: any, faceApiUrl: string, faceApiKey: string, missing: CasePost, found: CasePost, requestedBy: string) {
-  // Keep this in sync with the YuNet/SFace service review threshold.
-  const threshold = 0.363;
   if (missing.status !== 'ACTIVE' || found.status !== 'ACTIVE' ||
       !missing.face_processing_consent || !found.face_processing_consent ||
       !missing.private_evidence_path || !found.private_evidence_path) return null;
@@ -63,21 +61,38 @@ async function comparePair(admin: any, faceApiUrl: string, faceApiKey: string, m
     admin.storage.from('case-evidence').download(missing.private_evidence_path),
     admin.storage.from('case-evidence').download(found.private_evidence_path)
   ]);
-  if (mf.error || !mf.data || ff.error || !ff.data) return null;
+  if (mf.error || !mf.data || ff.error || !ff.data) {
+    return { skipped: true, reason: 'One or both private photos could not be downloaded.' };
+  }
   const [mb, fb] = await Promise.all([mf.data.arrayBuffer(), ff.data.arrayBuffer()]);
-  if (mb.byteLength > 10*1024*1024 || fb.byteLength > 10*1024*1024) return null;
+  if (mb.byteLength > 10*1024*1024 || fb.byteLength > 10*1024*1024) {
+    return { skipped: true, reason: 'A photo exceeds the 10 MB comparison limit.' };
+  }
   const form = new FormData();
   form.append('reference', new Blob([mb], {type:mf.data.type || 'image/jpeg'}), 'missing-image');
   form.append('candidate', new Blob([fb], {type:ff.data.type || 'image/jpeg'}), 'found-image');
   const response = await fetch(new URL('/v1/compare', faceApiUrl), {
     method:'POST', headers:{'X-TRACE-FACE-KEY':faceApiKey}, body:form
   });
-  if (!response.ok) return { skipped: true, reason: 'Face service could not compare this pair.' };
+  if (!response.ok) {
+    let detail = '';
+    try {
+      const payload = await response.json();
+      detail = typeof payload.detail === 'string' ? payload.detail : '';
+    } catch { /* response body may not be JSON */ }
+    return { skipped: true, reason: detail || `Face service returned HTTP ${response.status}.` };
+  }
   const result = await response.json();
-  // Accept every valid raw SFace cosine score. Do not depend on the face
-  // service's binary label: TRACE calculates its own review flag and ranking.
-  const cosine = Number(result.cosine_similarity);
-  if (!Number.isFinite(cosine) || cosine < -1 || cosine > 1) return null;
+  // Use the threshold returned by the actual running model service so the
+  // gateway cannot silently drift from Render configuration.
+  const serviceThreshold = Number(result.review_threshold);
+  const threshold = Number.isFinite(serviceThreshold) && serviceThreshold >= -1 && serviceThreshold <= 1
+    ? serviceThreshold : 0.363;
+  // Accept only an actual numeric model score; do not coerce null/strings to zero.
+  const cosine = result.cosine_similarity;
+  if (typeof cosine !== 'number' || !Number.isFinite(cosine) || cosine < -1 || cosine > 1) {
+    return { skipped: true, reason: 'Face service returned an invalid similarity score.' };
+  }
 
   // Cosine similarity is a model score, not a probability. Convert it to a
   // clearly-labelled 0-100 similarity index for ranking only.
@@ -143,6 +158,8 @@ Deno.serve(async (req) => {
     let offset=0;
     let eligible=0;
     let failed=0;
+    let skipped=0;
+    const skipReasons: string[]=[];
     while (true) {
       const {data:candidates,error:candidateError}=await admin.from('posts').select(columns)
         .eq('post_type',opposite).eq('status','ACTIVE').eq('face_processing_consent',true)
@@ -162,6 +179,11 @@ Deno.serve(async (req) => {
           const found=(source.post_type==='FOUND'?source:candidate) as CasePost;
           try {
             const item=await comparePair(admin,faceApiUrl,faceApiKey,missing,found,authData.user.id);
+            if (item && 'skipped' in item && item.skipped) {
+              skipped++;
+              if (skipReasons.length < 8) skipReasons.push(item.reason);
+              return null;
+            }
             return item ? {post_id:candidate.id,...item} : null;
           } catch (error) {
             failed++;
@@ -175,7 +197,7 @@ Deno.serve(async (req) => {
       offset+=pageSize;
     }
     return json({matched:results.filter(x=>x.comparison==='REVIEW_CANDIDATE').length,
-      checked:results.length,eligible,failed,results,
+      checked:results.length,eligible,failed,skipped,skipReasons,results,
       disclaimer:'Face similarity is a review lead, not identity confirmation. Human verification is required.'});
   } catch(error) {
     return json({error:error instanceof Error?error.message:'Unexpected server error'},500);
