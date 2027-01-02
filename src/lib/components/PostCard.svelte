@@ -57,4 +57,7 @@
       <span class="inline-flex items-center rounded-md bg-paper px-3 py-2 text-xs text-gray-500">TRACE Connect is available when you have an active opposite-type report.</span>
     {/if}
   </div>
+  {#if chatOpen && chatIds.missing && chatIds.found}
+    <TraceChat missingPostId={chatIds.missing} foundPostId={chatIds.found} />
+  {/if}
 </article>
