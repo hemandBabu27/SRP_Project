@@ -53,6 +53,8 @@ function detailsCompatibility(m: CasePost, f: CasePost) {
 }
 
 async function comparePair(admin: any, faceApiUrl: string, faceApiKey: string, missing: CasePost, found: CasePost, requestedBy: string) {
+  // Keep this in sync with the YuNet/SFace service review threshold.
+  const threshold = 0.363;
   if (missing.status !== 'ACTIVE' || found.status !== 'ACTIVE' ||
       !missing.face_processing_consent || !found.face_processing_consent ||
       !missing.private_evidence_path || !found.private_evidence_path) return null;
@@ -127,22 +129,46 @@ Deno.serve(async (req) => {
       return json({matched:0,skipped:true,message:'Photo matching requires an uploaded photo and explicit consent.'});
     }
     const opposite=source.post_type==='MISSING'?'FOUND':'MISSING';
-    const {data:candidates,error:candidateError}=await admin.from('posts').select(columns)
-      .eq('post_type',opposite).eq('status','ACTIVE').eq('face_processing_consent',true)
-      .not('private_evidence_path','is',null).neq('user_id',source.user_id).limit(100);
-    if (candidateError) return json({error:'Could not retrieve eligible reports.'},500);
+    // Page through every eligible opposite-type case. A fixed first-page limit caused
+    // older/featured community reports to be silently ignored once the board grew.
     const results=[];
-    for (const candidate of (candidates??[]) as CasePost[]) {
-      const missing=(source.post_type==='MISSING'?source:candidate) as CasePost;
-      const found=(source.post_type==='FOUND'?source:candidate) as CasePost;
-      try {
-        const item=await comparePair(admin,faceApiUrl,faceApiKey,missing,found,authData.user.id);
-        if (item) results.push({post_id:candidate.id,...item});
-      } catch (error) {
-        console.error('TRACE pair comparison failed:',error instanceof Error?error.message:'unknown');
+    const pageSize=40;
+    let offset=0;
+    let eligible=0;
+    let failed=0;
+    while (true) {
+      const {data:candidates,error:candidateError}=await admin.from('posts').select(columns)
+        .eq('post_type',opposite).eq('status','ACTIVE').eq('face_processing_consent',true)
+        .not('private_evidence_path','is',null).neq('user_id',source.user_id)
+        .order('created_at',{ascending:false}).order('id',{ascending:true})
+        .range(offset,offset+pageSize-1);
+      if (candidateError) return json({error:'Could not retrieve eligible reports.'},500);
+      const batch=(candidates??[]) as CasePost[];
+      if (!batch.length) break;
+      eligible+=batch.length;
+      // Keep external face-service load bounded while ensuring one failed pair does
+      // not prevent later reports from being checked.
+      for (let i=0;i<batch.length;i+=4) {
+        const group=batch.slice(i,i+4);
+        const checked=await Promise.all(group.map(async candidate=>{
+          const missing=(source.post_type==='MISSING'?source:candidate) as CasePost;
+          const found=(source.post_type==='FOUND'?source:candidate) as CasePost;
+          try {
+            const item=await comparePair(admin,faceApiUrl,faceApiKey,missing,found,authData.user.id);
+            return item ? {post_id:candidate.id,...item} : null;
+          } catch (error) {
+            failed++;
+            console.error('TRACE pair comparison failed:',candidate.id,error instanceof Error?error.message:'unknown');
+            return null;
+          }
+        }));
+        results.push(...checked.filter(Boolean));
       }
+      if (batch.length<pageSize) break;
+      offset+=pageSize;
     }
-    return json({matched:results.filter(x=>x.comparison==='REVIEW_CANDIDATE').length,checked:results.length,results,
+    return json({matched:results.filter(x=>x.comparison==='REVIEW_CANDIDATE').length,
+      checked:results.length,eligible,failed,results,
       disclaimer:'Face similarity is a review lead, not identity confirmation. Human verification is required.'});
   } catch(error) {
     return json({error:error instanceof Error?error.message:'Unexpected server error'},500);
