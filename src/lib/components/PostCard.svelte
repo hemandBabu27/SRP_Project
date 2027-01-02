@@ -1,6 +1,7 @@
 <script lang="ts">
   import { MapPin, Radar } from '@lucide/svelte';
   import { t } from '$lib/language.svelte';
+  import TraceChat from '$lib/components/TraceChat.svelte';
 
   interface CommunityPost {
     id: string;
@@ -26,6 +27,8 @@
     return post.approx_location || '—';
   });
   let statusLabel = $derived(post.status === 'RESOLVED' ? t('resolved') : t('activeSearch'));
+  let chatOpen = $state(false);
+  let chatIds = $derived.by(() => { const params = new URLSearchParams(chatHref.split('?')[1] ?? ''); return { missing: params.get('missing') ?? '', found: params.get('found') ?? '' }; });
 </script>
 
 <article class="rounded-xl border border-outline bg-white p-5 shadow-sm">
@@ -49,7 +52,7 @@
     <a href={`/post/${post.id}`} class="inline-flex items-center justify-center rounded-md border border-outline bg-white px-3 py-2 text-sm font-semibold text-charcoal hover:bg-paper">View case</a>
     <button type="button" onclick={onSearchOpposite} class="inline-flex items-center justify-center rounded-md border border-outline bg-white px-3 py-2 text-sm font-semibold text-charcoal hover:bg-paper">Search {post.post_type === 'MISSING' ? 'found' : 'missing'} cases</button>
     {#if chatHref}
-      <a href={chatHref} class="inline-flex items-center justify-center rounded-md bg-charcoal px-3 py-2 text-sm font-semibold text-white hover:opacity-90">TRACE Connect</a>
+      <button type="button" onclick={() => chatOpen = !chatOpen} class="inline-flex items-center justify-center rounded-md bg-charcoal px-3 py-2 text-sm font-semibold text-white hover:opacity-90">{chatOpen ? "Close TRACE Connect" : "TRACE Connect"}</button>
     {:else}
       <span class="inline-flex items-center rounded-md bg-paper px-3 py-2 text-xs text-gray-500">TRACE Connect is available when you have an active opposite-type report.</span>
     {/if}
