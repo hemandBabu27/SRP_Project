@@ -83,6 +83,13 @@
 				</div>
 			</div>
 
+      {#if post.description?.trim()}
+        <section class="mb-8 rounded-md border border-outline bg-white p-4">
+          <h2 class="mb-2 text-sm font-bold uppercase tracking-wider text-charcoal">Description</h2>
+          <p class="whitespace-pre-wrap break-words text-sm leading-6 text-gray-700">{post.description}</p>
+        </section>
+      {/if}
+
 			<div class="bg-paper p-4 rounded-md mb-8 border border-outline">
 				<h3 class="font-bold text-charcoal mb-3 uppercase tracking-wider text-sm flex items-center">
 					<Clock class="w-4 h-4 mr-2" /> {t('lastKnown')}
